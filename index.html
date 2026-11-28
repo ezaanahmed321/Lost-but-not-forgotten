@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000">
+<style>html,body{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{touch-action:none}input,textarea{-webkit-user-select:text;user-select:text}.scrollable,#tablet *,#side *{touch-action:pan-y}</style>
 <title>LOST BUT NOT FORGOTTEN — Recovery Pilot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -365,7 +367,7 @@ const BH_GM=1.7e9,BH_RS=1100;
 const SAVE_KEY='lbnf_recovery_pilot_v2';
 function slotKey(){if(!S.slot){try{S.slot=+localStorage.getItem('lbnf_slot')||1}catch(e){S.slot=1}}return SAVE_KEY+'_s'+S.slot}
 const isTouch=(()=>{try{if(window.matchMedia)return matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine) and (hover:hover)').matches||/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent||''))}catch(e){}return /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent||'')})();
-const settings={sharp:.6,rscale:1,vol:.7,sound:true,gfx:isTouch?'med':'ultra',sens:1,physics:'realistic',fps:true,pauseMenu:true,vo:true,voice:null,music:true,invertY:false,fov:70,ui:1,cb:false,reduce:false,sub:19,rot:'damped',haptics:true,orbitLine:false};
+const settings={sharp:.6,rscale:1,vol:.7,sound:true,gfx:isTouch?'med':'ultra',sens:1,physics:'realistic',fps:true,pauseMenu:true,vo:true,voice:null,music:true,invertY:false,fov:70,ui:1,cb:false,reduce:false,sub:19,rot:'damped',haptics:true,orbitLine:false,blur:.25};
 const _dpr=devicePixelRatio||1;
 const GFX={low:{pr:Math.min(_dpr,1),bloom:0,tex:512,stars:2500,rocks:.35,msaa:0},med:{pr:Math.min(_dpr,1.5),bloom:.3,tex:1024,stars:6000,rocks:.7,msaa:2},high:{pr:Math.min(_dpr,2),bloom:.45,tex:2048,stars:10000,rocks:1,msaa:4},ultra:{pr:Math.min(_dpr,2.5),bloom:.55,tex:2048,stars:14000,rocks:1,msaa:4}};
 const gal=(d,l)=>{const r=l*D2R;return[26670-d*Math.cos(r),d*Math.sin(r)]};
@@ -1053,7 +1055,6 @@ function epilogue(){
 /* ---------- INPUT ---------- */
 function lockMouse(){if(isTouch)return;try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function unlockMouse(){S.suppress=true;try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}setTimeout(()=>{S.suppress=false},250)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.ui==='play'&&!S.photo&&!S.cine)openPause()});
 document.addEventListener('pointerlockchange',()=>{S.locked=document.pointerLockElement===canvas;if(!S.locked){S.lastUnlock=performance.now();if(S.ui==='play'&&!S.suppress&&!S.cursor&&!S.side&&!S.tabletEnt&&!S.photo)openPause()}});
 addEventListener('mousemove',e=>{S.cx=e.clientX;S.cy=e.clientY;if(S.locked){const s=.0022*settings.sens;S.pendYaw-=e.movementX*s;S.pendPitch-=e.movementY*s}});
 canvas.addEventListener('mousedown',e=>{if(S.cine){endCine();return}if(S.ui!=='play'||e.button!==0)return;if(!S.cursor&&!S.locked&&!isTouch){lockMouse();return}if(!S.photo)inspectClick()});
@@ -1154,7 +1155,7 @@ function physics(dtR){
   else if(b.ice&&S.fuel<100){S.fuel=Math.min(100,S.fuel+3.5*dtR);S.refuel='ISRU · MINING ICE FOR FUEL'}else S.refuel='';
   S.sunElev=sunElev();missionTick(dtR);return}
  S.acc.copy(_aT);if(S.ap)fuelUse+=apStep(dt);
- if(S.brake){_ab.copy(S.refVel).sub(S.vel);const l=_ab.length();if(l<.1)S.vel.copy(S.refVel);else{_ab.multiplyScalar(4);_ab.clampLength(0,MAX_ACC*3*(S.perks.thrust?1.15:1));S.acc.add(_ab);fuelUse+=.8*(l/MAX_ACC)*(S.perks.cells?.85:1)}}
+ if(S.brake){_ab.copy(S.refVel).sub(S.vel);const l=_ab.length();if(l<.1)S.vel.copy(S.refVel);else{_ab.multiplyScalar(4);_ab.clampLength(0,MAX_ACC*3*(S.perks.thrust?1.15:1));S.acc.add(_ab);fuelUse+=Math.min(.03,l*.0003)*(S.perks.cells?.85:1)}}
  if(arcade&&ul===0&&!S.orbit){_ab.copy(S.refVel).sub(S.vel);S.acc.addScaledVector(_ab,.25)}
  if(S.orbit){const b=S.orbitBody;
   if(!b||S.pos.distanceTo(b.pos)>(b===sunE||b===bhE?62000:b.R*16))S.orbit=false;
@@ -1624,8 +1625,12 @@ function begin(){AUD.init();keepAwake();if(isTouch)toggleFullscreen();S.started=
  setTimeout(()=>{if(S.ui==='play')toast(isTouch?'MAP BUTTON OPENS NAVIGATION':'M MAP · B MENU · L LABELS · P CAMERA · E INTERACT','cyan')},4200);
  if(!S.mseen[S.track]&&!S.mdone[S.track]&&S.simTime<2)startCine();else tutMaybeStart();
  updateMobileVisibility()}
-$('btnStart').onclick=()=>{if(!worldReady)return;try{localStorage.removeItem(slotKey())}catch(e){}newGame();begin()};
-$('btnContinue').onclick=()=>{if(!worldReady)return;const sv=readSave();if(!sv)newGame();else loadGame(sv);begin()};
+function goFull(){if(!isTouch)return;try{const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f&&!document.fullscreenElement&&!document.webkitFullscreenElement){const r=f.call(d,{navigationUI:'hide'});if(r&&r.catch)r.catch(()=>{});}
+ if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}
+document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('.scrollable,#tablet,#side,.panel'))e.preventDefault()},{passive:false});
+window.addEventListener('orientationchange',()=>setTimeout(()=>{scrollTo(0,0);dispatchEvent(new Event('resize'))},300));
+$('btnStart').onclick=()=>{if(!worldReady)return;goFull();try{localStorage.removeItem(slotKey())}catch(e){}newGame();begin()};
+$('btnContinue').onclick=()=>{if(!worldReady)return;goFull();const sv=readSave();if(!sv)newGame();else loadGame(sv);begin()};
 addEventListener('beforeunload',()=>{if(S.started&&!S.over)saveGame()});
 const isPaused=()=>['intro','pause','dead','epi','brief','dest'].includes(S.ui)||(S.ui==='map'&&!S.mapLive)||!!S.tabletEnt||(S.side&&settings.pauseMenu)||!!S.cine||!!S.touchEdit;
 function frame(now){
@@ -1685,7 +1690,7 @@ function frame(now){
   if(on){_v.copy(bhE.pos).project(camera);const d=camera.position.length(),front=_p.copy(bhE.pos).sub(camera.position).applyQuaternion(_q2.copy(camera.quaternion).invert()).z<0;
    lensPass.enabled=front;const th=Math.tan(fov*D2R/2);lensPass.uniforms.uC.value.set(_v.x*.5+.5,_v.y*.5+.5);lensPass.uniforms.uAsp.value=camera.aspect;
    lensPass.uniforms.uRs.value=clamp(BH_RS*2.1/Math.max(d,BH_RS*1.2)/(2*th),.002,.5);lensPass.uniforms.uAmt.value=.9*smooth(220000,12000,d)+.12}}
- if(warpPass){const sp=_v.subVectors(S.vel,S.refVel).length(),bl=S.hyper||S.ui!=='play'?0:smooth(120,900,sp)*(S.ab?.3:.1)*(settings.reduce?0:1);warpPass.uniforms.uAmt.value=Math.max(bl,(S.hyper?(S.hyper.phase==='spool'?S.fovW*.7:.9*S.fovW+.1):S.fovW*.45)*(settings.reduce?.4:1))}
+ if(warpPass){const sp=_v.subVectors(S.vel,S.refVel).length(),bl=S.hyper||S.ui!=='play'?0:smooth(120,900,sp)*(S.ab?.3:.1)*(settings.reduce?0:1)*(settings.blur??.25);const bk=settings.blur??.25;warpPass.uniforms.uAmt.value=Math.max(bl,S.hyper?(S.hyper.phase==='spool'?S.fovW*.7:.9*S.fovW+.1)*(settings.reduce?.4:1)*(.35+.65*Math.min(1,bk*2)):S.fovW*.45*(settings.reduce?.4:1)*bk*1.6)}
  // ----- HUD -----
  if(S.ui!=='intro'){
   if(S.ui==='play')hoverUpdate();
@@ -2082,7 +2087,7 @@ function buildExtraSettings(){
  {const b=document.createElement('button');b.className='key sm';const nm=()=>{const v=VO.voices[settings.voice];b.textContent=v?v.name.replace(/Microsoft |Google /,'').slice(0,14):'Auto voice'};nm();b.onclick=()=>{if(!VO.voices.length){toast('NO VOICES AVAILABLE ON THIS DEVICE','warn');return}settings.voice=settings.voice==null?0:(settings.voice+1>=VO.voices.length?null:settings.voice+1);nm();VO.say('This is Houston. Voice check, pilot.','HOUSTON');saveSettings()};row('Voice',b)}
  tog('Music','music');tog('Haptics (touch)','haptics');tog('Invert Y','invertY');tog('Colour-blind palette','cb');tog('Reduced motion','reduce');
  {const b=document.createElement('button');b.className='key sm';const set=()=>{b.textContent=settings.rot==='inertial'?'Inertial':'Damped'};set();b.onclick=()=>{settings.rot=settings.rot==='inertial'?'damped':'inertial';set();saveSettings();toast('ROTATION: '+settings.rot.toUpperCase(),'cyan')};row('Rotation',b)}
- rng('Sharpness','sharp',0,1,.05);rng('Render scale','rscale',.6,1.5,.05);rng('Field of view','fov',60,100,1);rng('UI scale','ui',.7,1.4,.05);rng('Subtitle size','sub',14,30,1);
+ rng('Sharpness','sharp',0,1,.05);rng('Motion blur','blur',0,1,.05);rng('Render scale','rscale',.6,1.5,.05);rng('Field of view','fov',60,100,1);rng('UI scale','ui',.7,1.4,.05);rng('Subtitle size','sub',14,30,1);
  {const b=document.createElement('button');b.className='key sm';b.textContent='Restart';b.onclick=()=>{toggleSide(false);tutRestart()};row('Flight school',b)}}
 function initV3(){
  FX.init();buildAch();rebuildKeymap();buildSettings2();if(isTouch)initTouchEditor();buildExtraSettings();applySettingsExtra();buildInventory();$('purposeTxt').textContent=PURPOSE_TXT;
