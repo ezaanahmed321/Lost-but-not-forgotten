@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000">
 <style>html,body{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{touch-action:none}input,textarea{-webkit-user-select:text;user-select:text}.scrollable,#tablet *,#side *{touch-action:pan-y}</style>
 <title>LOST BUT NOT FORGOTTEN — Recovery Pilot</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{--amber:#ffb04a;--amber2:#ff7a1a;--cream:#efe6d2;--dim:#a39b86;--ink:#06080b;--steel:#1a1f26;--line:rgba(255,190,120,.22);--ok:#8fe3a6;--bad:#ff5a4a;--cyan:#7fd4e8;
@@ -14,7 +14,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--cream);font-family:var(--ui);font-size:15px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .gone{display:none!important}
-#btnScale{position:absolute;right:18px;top:58px;letter-spacing:1.5px}body.dys,body.dys *{font-family:Verdana,Tahoma,Arial,sans-serif!important;letter-spacing:.03em!important;line-height:1.5}
+#btnScale{position:absolute;right:18px;top:58px;letter-spacing:1.5px}#btnHG,#btnAT,#btnFS{position:absolute;right:18px;letter-spacing:1.5px}#btnHG{top:88px}#btnAT{top:118px}#btnFS{top:148px}body.dys,body.dys *{font-family:Verdana,Tahoma,Arial,sans-serif!important;letter-spacing:.03em!important;line-height:1.5}
 #evaHud{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;text-align:center;font:600 13px/1.5 monospace;color:#cfeaff;text-shadow:0 0 6px #000;pointer-events:none;letter-spacing:.06em}#evaPrompt{color:#ffd86a;margin-top:3px}body.eva #hud{opacity:.35}#surfSky{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:1}#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 52%,rgba(0,0,0,.55) 100%)}
 #fxWarp,#fxFlash,#fxDmg,#fxHeat{position:fixed;inset:0;pointer-events:none;opacity:0}
@@ -409,7 +409,7 @@ const AUD={ctx:null,hbT:0,radT:0,evT:0,crT:0,scape:null,files:{},
   if(this.ctx){if(this.ctx.state==='suspended')this.ctx.resume();return}
   try{
    const ctx=this.ctx=new (window.AudioContext||window.webkitAudioContext)();
-   this.master=ctx.createGain();this.master.connect(ctx.destination);this.setVol();
+   this.master=ctx.createGain();try{const lim=ctx.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=12;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.2;this.master.connect(lim);lim.connect(ctx.destination)}catch(e){this.master.connect(ctx.destination)}this.setVol();
    const len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;this.nbuf=buf;
    const loop=(type,freq,q)=>{const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;const f=ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q||.7;const g=ctx.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(this.master);s.start();return{g,f}};
    const osc=(type,freq,vol)=>{const o=ctx.createOscillator();o.type=type;o.frequency.value=freq;const g=ctx.createGain();g.gain.value=vol;o.connect(g);g.connect(this.master);o.start();return{o,g}};
@@ -1113,7 +1113,7 @@ addEventListener('keydown',e=>{
  if(GAMEKEYS.has(kc)&&(S.ui==='play'||S.ui==='map'))e.preventDefault();
  S.keys[kc]=true;if(e.repeat)return;const c=kc;
  if(S.cine){endCine();return}
- if(c==='KeyR'&&S.ui!=='intro'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){askNewGame();return}
+ if(c==='KeyR'&&e.shiftKey&&S.ui!=='intro'&&!e.ctrlKey&&!e.metaKey&&!e.altKey){askNewGame();return}
  if(c==='Escape'){
   if(S.tabletEnt){closeTablet();return}
   if(S.side){toggleSide(false);return}
@@ -1699,7 +1699,7 @@ function frame(now){
  if(subT>0){subT-=dtR;if(subT<=0)nextSub()}
  safe('pad',()=>padPoll(dtR));
  const paused=isPaused();
- if(S.ui!=='intro'&&!paused)physics(dtR);else if(S.ui!=='intro'&&S.photo){physics(dtR)}
+ if(S.ui!=='intro'&&!paused)physics10(dtR);else if(S.ui!=='intro'&&S.photo){physics(dtR)}
  if(!paused)safe('surf',()=>SURF.tick(dtR));
  if(!paused)safe('f7',()=>F7.tick(dtR,t));
  safe('mp',()=>MP.tick(dtR));
@@ -1747,7 +1747,7 @@ function frame(now){
  if(S.loc==='sol'){for(const e of act){if(!e.atmoMat&&!e.lightMat)continue;_v.copy(sunE.pos).sub(e.pos).normalize().transformDirection(camera.matrixWorldInverse);if(e.atmoMat)e.atmoMat.uniforms.uSun.value.copy(_v);if(e.lightMat)e.lightMat.uniforms.uSun.value.copy(_v)}}
  updateDust();
  camera.updateMatrixWorld(true);camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
- syncNodes();scaleProxies();scene.updateMatrixWorld();
+ syncNodes();scaleProxies();if(window.v10umw)window.v10umw();else scene.updateMatrixWorld();
  // lensing
  if(lensPass){const on=S.loc==='sgra'&&S.ui!=='intro';lensPass.enabled=on;
   if(on){_v.copy(bhE.pos).project(camera);const d=camera.position.length(),front=_p.copy(bhE.pos).sub(camera.position).applyQuaternion(_q2.copy(camera.quaternion).invert()).z<0;
@@ -2185,7 +2185,7 @@ function keyLabel(c){return c.replace(/^Key/,'').replace(/^Arrow/,'↕ ').replac
 function captureKey(btn,l,refresh){btn.textContent='PRESS A KEY…';const h=e=>{e.preventDefault();e.stopImmediatePropagation();removeEventListener('keydown',h,true);if(e.code!=='Escape'){if(BIND_RESERVED.test(e.code))toast('THAT KEY IS RESERVED','warn');else rebind(l,e.code)}refresh()};addEventListener('keydown',h,true)}
 
 /* ----- touch layout ----- */
-const MB_IDS=['mbUp','mbBoost','mbAct','mbDown','mbStop','mbRoll','mbCam','mbMap','mbPause','mbAuto','mbLbl','mbFull'];
+const MB_IDS=['mbUp','mbBoost','mbAct','mbDown','mbStop','mbRoll','mbCam','mbMap','mbPause','mbAuto','mbLbl','mbEva'];
 function tc(){const t=settings.touch||(settings.touch={});const d={btn:1,op:.88,joy:1,lefty:false};for(const k in d)if(t[k]==null)t[k]=d[k];t.hide=t.hide||{};t.pos=t.pos||{};return t}
 function applyTouch(){const t=tc(),st=document.documentElement.style;st.setProperty('--mbs',t.btn);st.setProperty('--mbo',t.op);st.setProperty('--joys',t.joy);
  mobCtl.classList.toggle('lefty',!!t.lefty);
@@ -2803,14 +2803,14 @@ body.cinebar::before,body.cinebar::after{content:'';position:fixed;left:0;right:
   add('eva1','FIRST STEPS','Step out of the ship on foot.',()=>(S.stat.eva||0)>=1);add('smp10','ROCK HOUND','Collect 10 samples on foot.',()=>(S.stat.samples||0)>=10);add('flag1','CLAIM STAKER','Plant a flag.',()=>(S.stat.flags||0)>=1);
   add('quiz5','TOP OF THE CLASS','Answer 5 debrief quizzes.',()=>Object.keys(S.quizDone||{}).length>=5);add('shop','HANGAR RAT','Buy a ship upgrade.',()=>Object.values(S.upg||{}).some(v=>v>0));
   add('coop','WINGMAN','Complete a co-op mission online.',()=>(S.stat.mp||0)>=1);add('nodeath','CLEAN SHEET','Reach 4 missions without ever dying.',()=>Object.keys(S.mdone).length>=4&&!(S.stat.deaths>0));
-  add('far','PALE BLUE DOT','Fly 60,000 u from the Sun.',()=>S.stat.pbd);add('cruise','LONG HAUL','Use cruise warp.',()=>S.stat.cruised);
+  add('far','PALE BLUE DOT','Fly 60,000 u from the Sun.',()=>S.stat.pbd);add('cruise','LONG HAUL','Use the time skip.',()=>S.stat.cruised);
   // extra machines: Viking 2, Mars 2
   this.apply()},
  apply(){},
- setCruise(){if(MP.on){toast('CRUISE WARP IS OFF IN MULTIPLAYER','warn');return}if(S.landed||S.loc!=='sol'){toast('CRUISE WARP NEEDS OPEN SPACE IN THE SOLAR SYSTEM','warn');return}
-  this.cruise=this.cruise===1?10:this.cruise===10?100:1;toast('CRUISE WARP ×'+this.cruise,'cyan');S.stat.cruised=1;AUD.blip()},
+ setCruise(){if(MP.on){toast('TIME SKIP IS OFF IN MULTIPLAYER','warn');return}if(S.landed||S.loc!=='sol'){toast('TIME SKIP NEEDS OPEN SPACE IN THE SOLAR SYSTEM','warn');return}
+  this.cruise=this.cruise===1?10:this.cruise===10?100:1;toast('TIME SKIP ×'+this.cruise,'cyan');S.stat.cruised=1;AUD.blip()},
  tools(el){el.innerHTML='';const row=(t,f,sub)=>{const d=mk('div','it','',el);const b=mk('button','key sm',t,d);b.onclick=f;if(sub)mk('small','',sub,d)};
-  row('Cruise warp: cycle ×1 / ×10 / ×100',()=>this.setCruise(),'Key Y. Drops automatically near planets.');
+  row('Time skip: cycle ×1 / ×10 / ×100',()=>this.setCruise(),'Key Y. Drops automatically near planets.');
   row('Flight recorder trail: '+(settings.trail?'ON':'OFF'),()=>{settings.trail=!settings.trail;saveSettings();this.tools(el)},'Shows your path for the last 30 seconds.');
   row('Gyro look (phones): '+(settings.gyro?'ON':'OFF'),()=>{this.gyro(!settings.gyro);this.tools(el)},'Tilt the phone to aim. Experimental.');
   row('Simplified controls: '+(settings.simple?'ON':'OFF'),()=>{settings.simple=!settings.simple;saveSettings();this.tools(el)},'Ship auto-stabilises when you let go of the controls.');
@@ -2834,8 +2834,8 @@ body.cinebar::before,body.cinebar::after{content:'';position:fixed;left:0;right:
   if(S.ui!=='play'||!S.started)return;this.t+=dt;
   // cruise warp
   if(this.cruise>1){let stop=S.landed||S.loc!=='sol'||MP.on||S.hyper||S.warp;if(!stop){for(const b of colBodies){if(b===sunE)continue;if(S.pos.distanceTo(b.pos)<b.R*(this.cruise>50?60:30)){stop=true;break}}if(S.pos.length()<sunE.R*(this.cruise>50?40:20))stop=true}
-   if(stop){this.cruise=1;toast('CRUISE WARP DROPPED','warn')}else S.simTime+=dt*(this.cruise-1)}
-  this.cr.style.display=this.cruise>1?'block':'none';this.cr.textContent='CRUISE WARP ×'+this.cruise;
+   if(stop){this.cruise=1;toast('TIME SKIP DROPPED','warn')}else S.simTime+=dt*(this.cruise-1)}
+  this.cr.style.display=this.cruise>1?'block':'none';this.cr.textContent='TIME SKIP ×'+this.cruise;
   // tracker
   const m=MBY[S.track],trk=$('trk');if(trk){if(m&&!S.mdone[m.id]){const st=S.mobj[m.id]||{},cur=currentObj();trk.innerHTML=m.obj.map(o=>'<span class="'+(st[o.id]?'d':(cur===o?'c':''))+'">'+(st[o.id]?'✔ ':(cur===o?'▶ ':'○ '))+o.t+'</span>').join('<br>')}else trk.textContent=''}
   // visor / cracks
@@ -3463,7 +3463,242 @@ const V9={ver:'v9',nlog:[],inited:false,
 
 const TRUE_RINGS=[.387,.723,1,1.524,2.77,5.203,9.537,19.19,30.07,39.48].map(a=>a*AU_U);
 
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+
+/* ===== v10 pack ===== */
+const V10=()=>settings.v10||(settings.v10={});
+const v10css=document.createElement('style');v10css.textContent=`
+:focus-visible{outline:2px solid #ffb347!important;outline-offset:2px}
+#btnV10{position:absolute;right:18px;top:178px;letter-spacing:1.5px}
+#v10p{position:fixed;inset:0;z-index:60;background:#000b;display:none;align-items:center;justify-content:center}
+#v10p.open{display:flex}
+#v10p .box{background:#0a1018;border:1px solid #2a4560;border-radius:8px;max-width:620px;width:92vw;max-height:86vh;overflow:auto;padding:16px 18px;color:#cfe;font:13px/1.5 system-ui,sans-serif}
+#v10p h3{margin:0 0 8px;letter-spacing:.2em;font:700 14px monospace;color:#8fe8ff}
+#v10p .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;margin:8px 0}
+#v10p pre{white-space:pre-wrap;font:12px/1.5 monospace;color:#bde}
+#v10tg,#v10cap,#v10tm,#v10mk{position:fixed;z-index:11;pointer-events:none;font:700 12px monospace;color:#8fe8ff;text-shadow:0 0 6px #000}
+#v10tg{left:10px;bottom:30px;display:none;white-space:pre}
+#v10cap{left:50%;bottom:90px;transform:translateX(-50%);display:none;background:#000a;padding:3px 10px;border-radius:4px;color:#fff}
+#v10tm{right:10px;bottom:6px;display:none}
+.v10mk{position:fixed;z-index:9;pointer-events:none;font:700 16px monospace;transform:translate(-50%,-50%);display:none;text-shadow:0 0 6px #000}
+body.quiet #hud,body.quiet #rail,body.quiet #stats,body.quiet #alertBox,body.quiet #crosshair,body.quiet #mobCtl,body.quiet #v10tg,body.quiet .v10mk,body.quiet #toasts{display:none!important}
+body.gfxlow #grain{display:none}
+body.subbg #subs .ln{background:#000b;padding:4px 10px;border-radius:4px}
+body.subbg #subs .who{color:#ffd27a}
+`;document.head.appendChild(v10css);
+
+safe('v10gfx',()=>{ // cap pixel ratio by screen area (A24)
+  const px=innerWidth*innerHeight;for(const k in GFX){const lim=Math.sqrt(9e6/Math.max(1,px));GFX[k].pr=Math.max(.75,Math.min(GFX[k].pr,lim))}});
+safe('v10binds',()=>{ // more rebindable actions (A9)
+  for(const a of [['KeyN','Leave seat (EVA)'],['KeyO','Orbit lock'],['KeyV','Stats panel'],['KeyK','Photo mode'],['KeyI','Plant flag']])if(!BIND_ACT.some(x=>x[0]===a[0]))BIND_ACT.push(a);rebuildKeymap()});
+safe('v10aria',()=>{for(const id of ['toasts','subs','alertBox']){const e=$(id);if(e){e.setAttribute('aria-live','polite');e.setAttribute('role','status')}}});
+
+/* error log (J175) */
+const V10ERR=[];addEventListener('error',e=>V10ERR.push(new Date().toISOString()+' '+e.message+' '+(e.filename||'')+':'+(e.lineno||'')));addEventListener('unhandledrejection',e=>V10ERR.push(new Date().toISOString()+' promise '+(e.reason&&e.reason.message||e.reason)));
+function v10dl(name,text,type){const b=new Blob([text],{type:type||'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},500)}
+
+/* subtitle log (H131) */
+const V10SUB=[];
+safe('v10subs',()=>{const o=subs;subs=function(lines){try{for(const l of lines)V10SUB.push(Math.floor(S.playTime/60)+'m  '+l[0]+': '+String(l[1]).replace(/<[^>]*>/g,''));if(V10SUB.length>200)V10SUB.splice(0,50)}catch(e){}return o(lines)}});
+
+/* sound captions (H132) + beep fallback voice (H126) */
+const v10cap=mk('div','',null,document.body);v10cap.id='v10cap';let capT=0;
+safe('v10aud',()=>{
+  const cap={thud:'[impact]',alarm:'[alarm]',chime:'[chime]',fanfare:'[fanfare]',clunk:'[clunk]',whoosh:'[whoosh]',thump:'[thump]'};
+  for(const k in cap){const o=AUD[k];if(typeof o!=='function')continue;AUD[k]=function(...a){if(V10().caps){v10cap.textContent=cap[k];v10cap.style.display='block';capT=1.4}return o.apply(this,a)}}
+  const ov=VO.say;VO.say=function(t,w,d,f){if(!('speechSynthesis' in window)&&settings.vo){try{AUD.beep(520);setTimeout(()=>AUD.beep(440),160)}catch(e){}}return ov.call(this,t,w,d,f)};
+  // ducking (H124): lower master while Houston speaks
+  let base=null;setInterval(()=>{try{const g=AUD.master&&AUD.master.gain;if(!g||!('speechSynthesis' in window))return;const sp=speechSynthesis.speaking;
+    if(sp&&base==null){base=g.value;g.setTargetAtTime(base*.5,AUD.ctx.currentTime,.1)}else if(!sp&&base!=null){g.setTargetAtTime(base,AUD.ctx.currentTime,.3);base=null}}catch(e){}},250)});
+
+/* next-step hint (F105/I135) */
+function v10hint(){
+  if(!S.started)return 'Start a mission from the title screen.';
+  const m=MBY[S.track];
+  if(S.fuel<15)return 'Fuel is low. Slow down, then head for Earth or any station marked REFUEL.';
+  if(S.hull<30)return 'Hull is badly damaged. Avoid rocks and steep entries. Earth repairs your ship.';
+  if(m&&!S.mdone[m.id]){const st=S.mobj[m.id]||{},o=m.obj.find(x=>!st[x.id]);if(o)return 'Objective for "'+m.title+'": '+String(o.t).replace(/<[^>]*>/g,'')+(o.tgt?'  Open the map (M) and set it as your target.':'')}
+  return 'Open the side menu (B) and choose a mission to track next.'}
+const V10RANKS=['ROOKIE','SPOTTER','TRACKER','RECOVERER','CURATOR','ARCHIVIST'];
+function v10rank(){const n=LOSTIDS.filter(i=>S.collected[i]).length,f=n/LOSTIDS.length;const i=n===0?0:f>=1?5:f>=.7?4:f>=.45?3:f>=.2?2:1;return{n,name:V10RANKS[i]}}
+function v10summary(){const r=v10rank();return 'LOST BUT NOT FORGOTTEN · Recovery Pilot\nRank: '+r.name+'\nMachines recovered: '+r.n+'/'+LOSTIDS.length+'\nScore: '+fmt(S.score)+'\nTime: '+Math.floor(S.playTime/60)+'m'}
+
+/* speedrun splits (F101) */
+safe('v10split',()=>{setInterval(()=>{if(!S.started)return;const sp=S.stat.splits||(S.stat.splits={});for(const id in S.mdone)if(S.mdone[id]&&sp[id]==null)sp[id]=Math.floor(S.playTime)},2000)});
+const v10tm=mk('div','',null,document.body);v10tm.id='v10tm';
+
+/* HUD overlays: target panel (I141), prograde markers (I140) */
+const v10tg=mk('div','',null,document.body);v10tg.id='v10tg';
+const mkPro=mk('div','v10mk','◎',document.body),mkRet=mk('div','v10mk','⊗',document.body);mkPro.style.color='#7dff7d';mkRet.style.color='#ff8a5a';
+const _pv=new THREE.Vector3(),_pd=new THREE.Vector3();
+function v10mark(el,dir){_pv.copy(camera.position).addScaledVector(dir,1000).project(camera);if(_pv.z>1||Math.abs(_pv.x)>1||Math.abs(_pv.y)>1){el.style.display='none';return}el.style.display='block';el.style.left=((_pv.x+1)/2*innerWidth)+'px';el.style.top=((1-_pv.y)/2*innerHeight)+'px'}
+let v10fpsN=0,v10fpsT=performance.now(),v10lowT=0,v10fpsEl=null;
+function v10tick(){
+  requestAnimationFrame(v10tick);
+  try{
+    if(capT>0){capT-=.016;if(capT<=0)v10cap.style.display='none'}
+    const on=S.started&&S.ui==='play'&&!S.photo&&!document.body.classList.contains('quiet');
+    // target panel
+    const e=on&&V10().tg!==false&&S.target?byId[S.target]:null;
+    if(e&&e.pos){const d=S.pos.distanceTo(e.pos);_rv.copy(S.vel);if(e.vel)_rv.sub(e.vel);const rv=_rv.length();_pd.subVectors(e.pos,S.pos).normalize();const cl=_pd.dot(_rv);
+      v10tg.textContent='TARGET  '+(e.name||S.target).toUpperCase()+'\nRANGE   '+fmt(Math.round(d))+' u\nREL VEL '+rv.toFixed(1)+' u/s\nCLOSING '+cl.toFixed(1)+' u/s\nETA     '+(cl>1?Math.round(d/cl)+' s':'—')+(TS?'\nSUN     '+(S.pos.length()/AU_U).toFixed(2)+' AU':'');v10tg.style.display='block'}else v10tg.style.display='none';
+    // prograde / retrograde
+    if(on&&V10().pro!==false&&!S.landed&&S.vel.length()>2){_pd.copy(S.vel);if(S.refVel)_pd.sub(S.refVel);if(_pd.length()>2){_pd.normalize();v10mark(mkPro,_pd);_pd.negate();v10mark(mkRet,_pd)}else{mkPro.style.display=mkRet.style.display='none'}}else{mkPro.style.display=mkRet.style.display='none'}
+    // timer
+    if(V10().timer&&S.started){const t=Math.floor(S.playTime),sp=S.stat.splits||{},last=Object.values(sp).sort((a,b)=>b-a)[0];v10tm.textContent=String(Math.floor(t/3600)).padStart(2,'0')+':'+String(Math.floor(t/60)%60).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+(last!=null?'  last split '+Math.floor(last/60)+'m':'');v10tm.style.display='block'}else v10tm.style.display='none';
+    // fps + auto quality fallback (B23/B28)
+    v10fpsN++;const now=performance.now();if(now-v10fpsT>=500){const f=v10fpsN*1000/(now-v10fpsT);v10fpsN=0;v10fpsT=now;
+      if(v10fpsEl&&v10fpsEl.style.display!=='none')v10fpsEl.textContent=Math.round(f)+' FPS';
+      if(S.started&&S.ui==='play'&&!document.hidden&&V10().auto!==false){if(f<24)v10lowT+=.5;else v10lowT=Math.max(0,v10lowT-1);
+        if(v10lowT>=30){v10lowT=0;const order=['ultra','high','med','low'],i=order.indexOf(settings.gfx);if(i>=0&&i<3){settings.gfx=order[i+1];saveSettings();try{applyGraphics()}catch(e){}toast('FRAME RATE LOW · GRAPHICS SET TO '+settings.gfx.toUpperCase(),'warn')}}}}
+  }catch(e){}}
+requestAnimationFrame(v10tick);
+safe('v10fps',()=>{const el=v10fpsEl=document.createElement('div');el.style.cssText='position:fixed;left:6px;bottom:6px;font:11px monospace;color:#8f8;background:#0008;padding:2px 6px;z-index:50;display:none;pointer-events:none';document.body.appendChild(el);
+  addEventListener('keydown',e=>{if(e.code==='F3'){e.preventDefault();el.style.display=el.style.display==='none'?'block':'none'}})});
+
+/* autosave on hide (kept from first pass) */
+safe('v10auto',()=>{const auto=()=>{try{if(S.started&&S.ui==='play')saveGame(true)}catch(e){}};document.addEventListener('visibilitychange',()=>{if(document.hidden)auto()});addEventListener('pagehide',auto)});
+
+/* IndexedDB mirror of saves (J153) */
+const V10IDB=(()=>{const open=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('lbnf10',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+  return{put:async(k,v)=>{const d=await open();d.transaction('kv','readwrite').objectStore('kv').put(v,k)},del:async k=>{const d=await open();d.transaction('kv','readwrite').objectStore('kv').delete(k)},
+   all:async()=>{const d=await open();return new Promise(res=>{const o={},rq=d.transaction('kv').objectStore('kv').openCursor();rq.onsuccess=()=>{const c=rq.result;if(c){o[c.key]=c.value;c.continue()}else res(o)};rq.onerror=()=>res(o)})}}})();
+const v10keys=()=>{const o=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^lbnf_/.test(k))o.push(k)}}catch(e){}return o};
+safe('v10idb',()=>{
+  const ro=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){ro.call(this,k);try{if(this===localStorage&&/^lbnf_recovery/.test(k))V10IDB.del(k).catch(()=>{})}catch(e){}};
+  const mirror=()=>{try{for(const k of v10keys())if(/^lbnf_recovery/.test(k))V10IDB.put(k,localStorage.getItem(k)).catch(()=>{})}catch(e){}};
+  setInterval(mirror,20000);addEventListener('pagehide',mirror);
+  V10IDB.all().then(o=>{let n=0;for(const k in o){try{if(localStorage.getItem(k)==null&&!v10keys().some(x=>/^lbnf_recovery/.test(x))){localStorage.setItem(k,o[k]);n++}}catch(e){}}if(n){try{refreshSlots()}catch(e){}toast('SAVES RESTORED FROM BACKUP COPY','good')}}).catch(()=>{})});
+
+/* backup export / import (J154/J155) */
+async function v10export(){const o={v:1,t:Date.now(),data:{}};for(const k of v10keys())o.data[k]=localStorage.getItem(k);const txt=JSON.stringify(o),name='lbnf-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  try{if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:name,types:[{description:'JSON',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(txt);await w.close()}else v10dl(name,txt,'application/json')}catch(e){if(e&&e.name==='AbortError')return;v10dl(name,txt,'application/json')}
+  V10().lastBackup=Date.now();saveSettings();toast('BACKUP SAVED','good')}
+function v10import(){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{try{const o=JSON.parse(await i.files[0].text());if(!o||!o.data)throw 0;uiConfirm('Restore this backup?\nIt replaces saves with the same names.',()=>{for(const k in o.data)if(/^lbnf_/.test(k))localStorage.setItem(k,o.data[k]);toast('BACKUP RESTORED · RELOADING','good');setTimeout(()=>location.reload(),800)})}catch(e){toast('NOT A VALID BACKUP FILE','warn')}};i.click()}
+safe('v10remind',()=>{setInterval(()=>{if(S.started&&S.ui==='play'&&Date.now()-(V10().lastBackup||V10().first||(V10().first=Date.now()))>2*3600e3){V10().lastBackup=Date.now();saveSettings();toast('TIP: DOWNLOAD A BACKUP · F2 → EXPORT SAVES','cyan')}},60000)});
+
+/* debug console (K170), behind a flag */
+function v10debug(){
+  const q=prompt('DEBUG  commands: fuel N · hull N · score N · target ID · tp ID · complete MID · timescale N · hyper','');if(!q)return;const[a,b]=q.trim().split(/\s+/);const n=parseFloat(b);
+  try{
+    if(a==='fuel')S.fuel=S.hfuel=n;else if(a==='hull')S.hull=n;else if(a==='score')S.score=n;
+    else if(a==='target'){if(!byId[b])throw'no such id';S.target=b}
+    else if(a==='tp'){const e=byId[b];if(!e)throw'no such id';S.pos.copy(e.pos).add(new THREE.Vector3(1,0,0).multiplyScalar((e.R||50)*3+200));S.vel.copy(e.vel||new THREE.Vector3())}
+    else if(a==='complete'){const m=MBY[b];if(!m)throw'no such mission';missionDone(m)}
+    else if(a==='timescale')S.timeScale=n||1;
+    else throw'unknown command';
+    toast('DEBUG OK','good')}catch(e){toast('DEBUG: '+e,'warn')}}
+
+/* data audit (K168) */
+safe('v10audit',()=>{setTimeout(()=>{const bad=[];for(const id of LOSTIDS){if(!byId[id])bad.push('no entity '+id);if(!LASTSIG[id])bad.push('no LASTSIG '+id)}
+  for(const m of MISSIONS)for(const o of m.obj)if(typeof o.tgt==='string'&&!byId[o.tgt])bad.push(m.id+' target '+o.tgt);
+  if(bad.length)console.warn('[v10 audit]',bad);else console.info('[v10 audit] ok')},5000)});
+
+/* panel */
+const v10p=mk('div','','<div class="box"><h3 id="v10h"></h3><div id="v10b"></div><div style="margin-top:10px"><button class="key sm" id="v10x">CLOSE</button></div></div>',document.body);v10p.id='v10p';
+function v10show(title,html){$('v10h').textContent=title;$('v10b').innerHTML=html;v10p.classList.add('open');try{unlockMouse()}catch(e){}$('v10x').focus()}
+function v10close(){v10p.classList.remove('open')}
+$('v10x').onclick=v10close;v10p.addEventListener('mousedown',e=>{if(e.target===v10p)v10close()});
+function v10menu(){
+  const r=v10rank(),o=V10();
+  v10show('PILOT TOOLS','<div>Rank: <b>'+r.name+'</b> · '+r.n+'/'+LOSTIDS.length+' machines recovered</div><div class="grid" id="v10g"></div>');
+  const g=$('v10g');
+  const B=(t,f,tt)=>{const b=mk('button','key sm',t,g);if(tt)b.title=tt;b.onclick=()=>{try{AUD.click()}catch(e){}f(b)};return b};
+  const T=(label,key,def,cb)=>{const cur=()=>(o[key]==null?def:o[key]);B(label+': '+(cur()?'ON':'OFF'),b=>{o[key]=!cur();saveSettings();b.textContent=label+': '+(cur()?'ON':'OFF');cb&&cb(cur())})};
+  B('NEXT-STEP HINT',()=>{v10close();subs([['HOUSTON',v10hint()]])});
+  B('HOW TO PLAY',v10how);
+  B('SUBTITLE LOG',()=>v10show('SUBTITLE LOG','<pre>'+(V10SUB.slice(-60).join('\n')||'Nothing yet.').replace(/</g,'&lt;')+'</pre>'));
+  B('MISSION SPLITS',()=>{const sp=S.stat.splits||{};v10show('MISSION SPLITS','<pre>'+(Object.keys(sp).map(id=>(MBY[id]?MBY[id].title:id)+'  '+Math.floor(sp[id]/60)+'m '+(sp[id]%60)+'s').join('\n')||'No missions finished yet.')+'</pre>')});
+  B('COPY SUMMARY',()=>{const t=v10summary();try{navigator.clipboard.writeText(t).then(()=>toast('SUMMARY COPIED','good'))}catch(e){v10show('SUMMARY','<pre>'+t+'</pre>')}});
+  B('EXPORT SAVES',v10export);B('IMPORT SAVES',v10import);
+  B('DOWNLOAD ERROR LOG',()=>v10dl('lbnf-log.txt',(V10ERR.join('\n')||'No errors recorded.')+'\n\nUA: '+navigator.userAgent));
+  T('TARGET PANEL','tg',true);T('PROGRADE MARKERS','pro',true);T('SPEEDRUN TIMER','timer',false);T('SOUND CAPTIONS','caps',false);
+  T('SUBTITLE BACKGROUND','subbg',false,v=>document.body.classList.toggle('subbg',v));
+  T('AUTO LOWER GRAPHICS','auto',true);
+  T('NIGHT VISION','nv',false,v=>{canvas.style.filter=v?'grayscale(1) sepia(1) hue-rotate(55deg) saturate(3) brightness(1.5)':''});
+  T('LARGE TOUCH BUTTONS','big',false,v=>{const t=tc();t.btn=v?1.3:1;applyTouch()});
+  B('SCALE LADDER',v10scale);B('DAILY CHALLENGE',v10dailyUI);T('RADIO PING','ping',false);T('CO-PILOT CHATTER','chat',true);T('PAUSE ON FOCUS LOSS','blur',true);
+  T('DEBUG CONSOLE','debug',false);
+  if(o.debug)B('RUN DEBUG COMMAND',()=>{v10close();v10debug()});
+  B('QUIET MODE (F4)',()=>{v10close();document.body.classList.toggle('quiet')});
+}
+function v10how(){v10show('HOW TO PLAY',`<pre>GOAL   Find and recover the machines we lost, then bring them home.
+FLY    W/S thrust · A/D strafe · Space up · F down · Shift boost · X full stop · Q roll
+LOOK   Mouse (click to capture) · Tab frees the cursor
+TARGET Open the map (M), pick a world or machine, set it as target. G engages the autopilot.
+HUD    Green ◎ = prograde (where you are going). Orange ⊗ = retrograde (burn here to slow down).
+       The target panel shows range, relative speed, closing speed and ETA.
+ORBIT  O locks a circular orbit around the nearest world at your current distance.
+LAND   Slow down, point the nose away from the surface, touch down gently.
+EVA    N leaves the seat on large worlds. E interacts. I plants a flag.
+SAVES  The game saves to your browser, and mirrors saves to a second store. F2 → EXPORT SAVES for a file.
+KEYS   F2 pilot tools · F3 FPS · F4 quiet mode · Shift+R new game · B side menu
+
+PRIVACY No data leaves your device unless you turn on multiplayer.
+Facts come from NASA and ESA mission pages. Please verify anything you plan to quote.</pre>`)}
+safe('v10ui',()=>{const hud=$('hud');if(hud){const b=mk('button','key sm','TOOLS',hud);b.id='btnV10';b.title='Pilot tools [F2]';b.onclick=v10menu}
+  addEventListener('keydown',e=>{if(e.code==='F2'){e.preventDefault();v10p.classList.contains('open')?v10close():v10menu()}else if(e.code==='F4'){e.preventDefault();document.body.classList.toggle('quiet')}else if(e.code==='Escape'&&v10p.classList.contains('open')){v10close();e.stopImmediatePropagation()}},true);
+  const o=V10();if(o.subbg)document.body.classList.add('subbg');if(o.nv)canvas.style.filter='grayscale(1) sepia(1) hue-rotate(55deg) saturate(3) brightness(1.5)'});
+
+
+/* ===== v10 pack 2: smoothness and extras ===== */
+const _rv=new THREE.Vector3(),_pq=new THREE.Quaternion(),_pv2=new THREE.Vector3();
+safe('v10umw',()=>{ // skip matrix updates for hidden location groups (B13)
+  let lgSet=null,lgN=-1;
+  window.v10umw=function(){const ch=scene.children;if(lgN!==Object.keys(LG).length){lgSet=new Set(Object.values(LG));lgN=lgSet.size}
+    for(let i=0;i<ch.length;i++){const c=ch[i];if(c.visible===false&&lgSet.has(c))continue;c.updateMatrixWorld()}}});
+safe('v10terr',()=>{ // per-frame cache for terrain height lookups (B18)
+  const og=TERR.gh;let cb=null,cx=NaN,cy=NaN,cz=NaN,qx=NaN,qy=NaN,qz=NaN,qw=NaN,cv=0;
+  TERR.gh=function(b,P){const q=b&&b.rotQ;if(q&&b===cb&&P.x===cx&&P.y===cy&&P.z===cz&&q.x===qx&&q.y===qy&&q.z===qz&&q.w===qw)return cv;
+    const v=og.call(this,b,P);if(q){cb=b;cx=P.x;cy=P.y;cz=P.z;qx=q.x;qy=q.y;qz=q.z;qw=q.w;cv=v}return v}});
+safe('v10gfxlow',()=>{const og=applyGraphics;applyGraphics=function(){og.apply(this,arguments);document.body.classList.toggle('gfxlow',settings.gfx==='low'||settings.gfx==='med')}});
+safe('v10small',()=>{if(settings.minHud===undefined&&innerHeight<430)document.body.classList.add('minhud');if(isTouch)document.body.classList.add('touchdev')});
+
+/* radio ping that follows a lost machine you have targeted (F85) */
+let pingT=0,pingLast=performance.now();
+function v10ping(){
+  const now=performance.now(),dt=Math.min(.1,(now-pingLast)/1000);pingLast=now;
+  if(!V10().ping||!S.started||S.ui!=='play'||!AUD.ctx||!AUD.master||!S.target||!LOSTIDS.includes(S.target))return;
+  const e=byId[S.target];if(!e||!e.pos||e.loc!==S.loc)return;pingT-=dt;if(pingT>0)return;
+  const d=Math.max(20,S.pos.distanceTo(e.pos)),L=Math.log10(d);pingT=clamp(.15+(L-1.3)*.55,.15,3.5);
+  _pv2.subVectors(e.pos,S.pos).applyQuaternion(_pq.copy(camera.quaternion).invert());const pan=clamp(_pv2.x/(_pv2.length()||1),-1,1);
+  const ctx=AUD.ctx,t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain(),p=ctx.createStereoPanner?ctx.createStereoPanner():null;
+  o.type='sine';o.frequency.value=420+Math.max(0,320-L*60);const vol=.04+.12*clamp(1-L/5,0,1);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.18);o.connect(g);
+  if(p){p.pan.value=pan;g.connect(p);p.connect(AUD.master)}else g.connect(AUD.master);o.start(t);o.stop(t+.2)}
+setInterval(()=>{try{v10ping()}catch(e){}},50);
+
+/* daily challenge (F100) */
+function v10daily(){const bodies=ents.filter(e=>e.isBody&&e.loc==='sol'&&e.R>0&&e.name),d=new Date(),k=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+  return{k,e:bodies.length?bodies[(Math.imul(k,2654435761)>>>0)%bodies.length]:null}}
+safe('v10dc',()=>{setInterval(()=>{if(!S.started||S.ui!=='play'||S.loc!=='sol')return;const c=v10daily();if(!c.e||S.flags['dc'+c.k])return;
+  if(S.pos.distanceTo(c.e.pos)<c.e.R*4+300){S.flags['dc'+c.k]=true;S.score+=300;toast('DAILY CHALLENGE DONE · +300','good');try{AUD.chime()}catch(e){}}},1000)});
+
+/* real-date sky events (F109/F110) */
+safe('v10dates',()=>{setInterval(()=>{if(!S.started||S.ui!=='play')return;const d=new Date(),k=(d.getMonth()+1)+'-'+d.getDate(),y=d.getFullYear();
+  const E={'8-12':'Tonight the Perseid meteor shower peaks.','12-14':'Tonight the Geminid meteor shower peaks, the strongest of the year.','11-17':'Tonight the Leonid meteor shower peaks.','1-3':'The Quadrantids peak tonight.','12-21':'Today is the December solstice.','6-21':'Today is the June solstice.','3-20':'Today is the March equinox.','9-22':'Today is the September equinox.'};
+  if(E[k]&&S.flags['sky'+k]!==y){S.flags['sky'+k]=y;subs([['HOUSTON',E[k]+' Look up if you can.']])}},15000)});
+
+/* co-pilot chatter (F96) */
+safe('v10chat',()=>{let last=Date.now();setInterval(()=>{if(V10().chat===false||!S.started||S.ui!=='play'||subT>0||Date.now()-last<240000+Math.random()*120000)return;last=Date.now();
+  let near=null,nd=1e18;for(const b of colBodies){if(!b.name)continue;const d=S.pos.distanceTo(b.pos)-b.R;if(d<nd){nd=d;near=b}}
+  const L=[];if(S.fuel<40)L.push('Fuel at '+Math.round(S.fuel)+' percent. Plan your burns.');if(S.hull<60)L.push('Hull integrity '+Math.round(S.hull)+' percent. Take it easy.');if(near)L.push('Nearest world is '+near.name+', '+fmt(Math.max(0,Math.round(nd)))+' units off the hull.');L.push('All systems steady. Quiet out here.');
+  subs([['PILOT',L[Math.floor(Math.random()*L.length)]]])},30000)});
+
+/* pause when the tab loses focus (I) */
+safe('v10blur',()=>{const bl=()=>{if(V10().blur!==false&&S.started&&S.ui==='play'&&!MP.on&&!S.cine)try{openPause()}catch(e){}};addEventListener('blur',bl);document.addEventListener('visibilitychange',()=>{if(document.hidden)bl()})});
+
+/* portrait hint for phones (I151) */
+const v10rot=mk('div','','<div>ROTATE YOUR DEVICE<br><small>Landscape works best</small></div>',document.body);v10rot.style.cssText='position:fixed;inset:0;z-index:70;background:#000d;color:#8fe8ff;font:700 16px monospace;letter-spacing:.2em;text-align:center;display:none;align-items:center;justify-content:center;pointer-events:none';
+setInterval(()=>{try{v10rot.style.display=(isTouch&&S.started&&innerHeight>innerWidth*1.1)?'flex':'none'}catch(e){}},1000);
+
+/* scale ladder (D66) */
+function v10scale(){const W=[['Moon',3474],['Mars',6779],['Earth',12742],['Jupiter',139820],['Sun',1391400]];
+  v10show('SCALE LADDER','<div>Real diameters. Bar length is logarithmic.</div>'+W.map(([n,d])=>{const w=Math.round((Math.log10(d)-3)/(6.2-3)*100);return '<div style="margin:6px 0"><b>'+n+'</b> · '+d.toLocaleString()+' km · '+(d/12742).toFixed(2)+'× Earth<div style="height:8px;background:#2a8cff;width:'+Math.max(3,w)+'%;border-radius:4px"></div></div>'}).join(''))}
+function v10dailyUI(){const c=v10daily();v10show('DAILY CHALLENGE',c.e?'<div>Today: fly within a few radii of <b>'+c.e.name+'</b>.</div><div>'+(S.flags['dc'+c.k]?'Done. +300 earned.':'Reward: +300 score. Resets each day.')+'</div>':'No challenge available.')}
+
+/* sub-stepped physics for slow frames (E74) */
+function physics10(dt){const n=dt>.05?Math.min(3,Math.ceil(dt/.04)):1;for(let i=0;i<n;i++)physics(dt/n)}
+
 window.__lbnf={S,SURF,EVA,F7,MP,ents,byId,get act(){return act},physics,saveGame,readSave,settings};
 requestAnimationFrame(frame);
 setTimeout(boot,60);
