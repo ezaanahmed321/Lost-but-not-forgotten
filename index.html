@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="style.css">
 <title>LOST BUT NOT FORGOTTEN — Recovery Pilot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
 window.__lbnfShow=function(msg,soft,fatal){log.push(msg);var b=document.getElementById('errBox');if(!b)return;document.getElementById('errT').textContent=fatal?'ENGINE DID NOT START':soft?'FEATURE WARNING (game continues)':'ERROR';document.getElementById('errM').textContent=log.slice(-6).join('\n');b.style.display='block';if(soft)setTimeout(function(){b.style.display='none'},9000)};
 window.addEventListener('error',function(e){if(e&&e.message&&/ResizeObserver/.test(e.message))return;window.__lbnfShow((e.message||'Error')+(e.filename?'  ('+String(e.filename).split('/').pop()+':'+e.lineno+')':''))});
 window.addEventListener('unhandledrejection',function(e){window.__lbnfShow('Promise: '+(e.reason&&e.reason.message||e.reason))});
-setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protocol==='file:'?'You opened index.html directly from a folder, so the browser blocks the game files. In VS Code click Go Live (bottom right), or run: python -m http.server 8000. On your GitHub website this does not happen.':'The game engine did not start. Check that the src and vendor folders were uploaded next to index.html, then press Reload.'),false,true)},10000);
+setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protocol==='file:'?'You opened index.html directly from a folder, so the browser blocks the game files. In VS Code click Go Live (bottom right), or run: python -m http.server 8000. On your GitHub website this does not happen.':'The game engine did not start. Check that main.js, config.js, style.css and three.module.js are uploaded next to index.html, then press Reload.'),false,true)},10000);
 })();
 </script>
 <canvas id="c"></canvas>
@@ -42,7 +42,7 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
     <div class="r"><span>Target</span><span id="stTgt"></span></div>
     <div class="r"><span>Distance</span><span id="stDist"></span></div>
     <div class="r"><span>Periapsis</span><span id="stPe">—</span></div><div class="r"><span>Apoapsis</span><span id="stAp">—</span></div>
-    <div class="r"><span>Period</span><span id="stT">—</span></div><div class="r"><span>Eccentricity</span><span id="stEcc">—</span></div>
+    <div class="r"><span>Period</span><span id="stT">—</span></div><div class="r"><span>Eccentricity</span><span id="stEcc"></span></div>
     <div class="r"><span>Autopilot</span><span id="stAP">OFF</span></div>
     <div style="display:flex;gap:5px;margin:6px 0 2px"><button class="key sm" id="apGo">Go</button><button class="key sm" id="apMatch">Match</button><button class="key sm" id="apOrb">Orbit</button><button class="key sm" id="apLine">Path</button></div>
     <canvas id="minimap" width="150" height="150"></canvas><div class="cap" style="text-align:center;margin-top:4px" id="radarRange"></div>
@@ -84,7 +84,7 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
     <div class="acc" data-sec="set"><div class="hd">Settings</div><div class="bd"><div><div class="in">
       <div class="sideRow"><span>Volume</span><input type="range" id="setVol" min="0" max="1" step="0.05"></div>
       <div class="sideRow"><span>Sound</span><div class="grp"><button class="key sm" id="setSound">ON</button></div></div>
-      <div class="sideRow"><span>Graphics</span><div class="grp"><button class="key sm" data-g="low">Low</button><button class="key sm" data-g="med">Med</button><button class="key sm" data-g="high">High</button><button class="key sm" data-g="ultra">Ultra</button></div></div>
+      <div class="sideRow"><span>Graphics</span><div class="grp"><button class="key sm" data-g="low">Low</button><button class="key sm" data-g="med">Med</button><button class="key sm" data-g="high">High</button><button class="key sm" data-g="high">High</button><button class="key sm" data-g="ultra">Ultra</button></div></div>
       <div class="sideRow"><span>Look sens.</span><input type="range" id="setSens" min="0.2" max="3" step="0.1"></div>
       <div class="sideRow"><span>Physics</span><div class="grp"><button class="key sm" data-p="realistic">Realistic</button><button class="key sm" data-p="arcade">Arcade</button></div></div>
       <div class="sideRow"><span>FPS counter</span><div class="grp"><button class="key sm" id="setFps">ON</button></div></div>
@@ -136,8 +136,9 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
 </div></div>
 <div id="grain"></div>
 
-<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<!-- FIXED: Your files are flat in root, not in vendor/ folder -->
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./"}}</script>
 <script src="config.js"></script>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>
