@@ -4,7 +4,7 @@ import * as THREE from 'three';
    Data: NASA Solar System Exploration / Planetary Fact Sheets, hard-coded.
    ==================================================================== */
 const V3=THREE.Vector3,TAU=Math.PI*2,PI=Math.PI,D2R=PI/180;
-const $=id=>document.getElementById(id)||{style:{},textContent:'',innerHTML:'',value:'',checked:false,disabled:false,classList:{add(){},remove(){},toggle(){},contains(){return false}},addEventListener(){},removeEventListener(){},appendChild(){},querySelector(){return null},querySelectorAll(){return[]},setAttribute(){},getAttribute(){return null},click(){},focus(){},remove(){},getContext(){return null},getBoundingClientRect(){return{left:0,top:0,width:0,height:0}}}};
+const $=id=>document.getElementById(id)||document.createElement('div');
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TS=false; /* TRUE-SCALE (1:1) mode flag — set from settings before the world is built */
 /* ---------- stage 1 core: error log, timers, analog sticks ---------- */
