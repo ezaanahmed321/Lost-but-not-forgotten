@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+const _inv=new THREE.Quaternion(),_r=new V3();
 /* ====================================================================
    LOST BUT NOT FORGOTTEN — Recovery Pilot (single-file, Three.js r160)
    Data: NASA Solar System Exploration / Planetary Fact Sheets, hard-coded.
