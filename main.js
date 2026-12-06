@@ -5,7 +5,7 @@ import * as THREE from 'three';
    ==================================================================== */
 const V3=THREE.Vector3,TAU=Math.PI*2,PI=Math.PI,D2R=PI/180;
 const $=id=>document.getElementById(id)||document.createElement('div');
-const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 let TS=false; /* TRUE-SCALE (1:1) mode flag — set from settings before the world is built */
 /* ---------- stage 1 core: error log, timers, analog sticks ---------- */
 window.LBNF_ASSETS=new Set();
