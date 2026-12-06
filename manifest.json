@@ -1,0 +1,13 @@
+{
+ "files": [
+  "assets/textures/2k_jupiter.jpg",
+  "assets/textures/2k_mars.jpg",
+  "assets/textures/2k_mercury.jpg",
+  "assets/textures/2k_moon.jpg",
+  "assets/textures/2k_neptune.jpg",
+  "assets/textures/2k_saturn.jpg",
+  "assets/textures/2k_uranus.jpg",
+  "assets/textures/2k_venus_atmosphere.jpg",
+  "assets/data/ne_110m_admin_0_countries.geojson"
+ ]
+}

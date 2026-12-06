@@ -1,0 +1,20 @@
+[
+ "game/01-core.js",
+ "game/02-audio.js",
+ "game/03-render.js",
+ "game/04-entities-database.js",
+ "game/05-world.js",
+ "game/06-missions.js",
+ "game/07-input-physics.js",
+ "game/08-warp-hud-map.js",
+ "game/09-ship-cockpit-loop.js",
+ "game/10-story-systems.js",
+ "game/11-surface-eva.js",
+ "game/12-feature-pack-a.js",
+ "game/13-feature-pack-b.js",
+ "game/14-terrain-scatter.js",
+ "game/15-earth-v9-data.js",
+ "game/16-v10-pack.js",
+ "game/17-v12-pack.js",
+ "game/18-v13-pack.js"
+]

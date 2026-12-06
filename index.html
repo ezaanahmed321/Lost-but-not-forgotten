@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<title>LOST BUT NOT FORGOTTEN — Recovery Pilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+</head>
+<body>
+<div id="errBox"><b id="errT">ERROR</b><pre id="errM"></pre><button id="errR" onclick="location.reload()">Reload</button> <button onclick="document.getElementById('errBox').style.display='none'">Hide</button> <button onclick="try{navigator.clipboard.writeText(document.getElementById('errM').textContent)}catch(e){}">Copy</button></div>
+<script>
+(function(){var log=[];
+window.__lbnfShow=function(msg,soft,fatal){log.push(msg);var b=document.getElementById('errBox');if(!b)return;document.getElementById('errT').textContent=fatal?'ENGINE DID NOT START':soft?'FEATURE WARNING (game continues)':'ERROR';document.getElementById('errM').textContent=log.slice(-6).join('\n');b.style.display='block';if(soft)setTimeout(function(){b.style.display='none'},9000)};
+window.addEventListener('error',function(e){if(e&&e.message&&/ResizeObserver/.test(e.message))return;window.__lbnfShow((e.message||'Error')+(e.filename?'  ('+String(e.filename).split('/').pop()+':'+e.lineno+')':''))});
+window.addEventListener('unhandledrejection',function(e){window.__lbnfShow('Promise: '+(e.reason&&e.reason.message||e.reason))});
+setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protocol==='file:'?'You opened index.html directly from a folder, so the browser blocks the game files. Open PLAY.html instead (double-click it), or In VS Code click Go Live (bottom right), or run: python -m http.server 8000. On your GitHub website this does not happen.':'The game engine did not start. Check that the src and vendor folders were uploaded next to index.html, then press Reload.'),false,true)},10000);
+})();
+</script>
+<canvas id="c"></canvas>
+<div id="surfSky"></div><div id="evaHud" class="gone"><div id="evaO2"></div><div id="evaPrompt"></div></div><div id="fxWarp"></div><div id="fxHeat"></div><div id="fxFlash"></div><div id="fxDmg"></div><div id="vig"></div>
+<canvas id="lbl" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
+<canvas id="flareCv" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;mix-blend-mode:screen"></canvas>
+
+<button id="btnSide" class="key gone" aria-label="Menu [B]"><i></i><i></i><i></i></button>
+<div id="hud" class="gone">
+  <div id="objTick"><b>OBJECTIVE</b><span id="objTxt"></span></div>
+  <div id="topInfo"><span id="locName"></span><span id="fps"></span></div>
+  <div id="rail" class="panel"><button class="key" id="btnStats" title="Ship status [V]">◂</button><div class="mb"><div id="rHull" style="height:100%"></div></div><div class="mb"><div id="rFuel" style="height:100%"></div></div></div>
+  <div id="stats" class="panel">
+    <div class="cap">Hull integrity <span id="hullTxt" class="mono" style="float:right;color:var(--cream)">100%</span></div><div class="bar"><div id="hullBar" style="width:100%"></div></div>
+    <div class="cap">Fuel reserve <span id="fuelTxt" class="mono" style="float:right;color:var(--cream)">100%</span></div><div class="bar"><div id="fuelBar" style="width:100%"></div></div>
+    <div class="cap">Hyper charge <span id="hfTxt" class="mono" style="float:right;color:var(--cream)">100%</span></div><div class="bar"><div id="hfBar" style="width:100%;background:linear-gradient(90deg,#4a8bd9,#9fd0ff)"></div></div>
+    <div class="r"><span>Escape vel.</span><span id="stEsc"></span></div>
+    <div class="r"><span>Δv budget</span><span id="stDV"></span></div>
+    <div class="r"><span>Altitude</span><span id="stAlt"></span></div>
+    <div class="r"><span>Gravity</span><span id="stG"></span></div>
+    <div class="r"><span>Sun / time</span><span id="stSun"></span></div>
+    <div class="r"><span>Target</span><span id="stTgt"></span></div>
+    <div class="r"><span>Distance</span><span id="stDist"></span></div>
+    <div class="r"><span>Periapsis</span><span id="stPe">—</span></div><div class="r"><span>Apoapsis</span><span id="stAp">—</span></div>
+    <div class="r"><span>Period</span><span id="stT">—</span></div><div class="r"><span>Eccentricity</span><span id="stEcc">—</span></div>
+    <div class="r"><span>Autopilot</span><span id="stAP">OFF</span></div>
+    <div style="display:flex;gap:5px;margin:6px 0 2px"><button class="key sm" id="apGo">Go</button><button class="key sm" id="apMatch">Match</button><button class="key sm" id="apOrb">Orbit</button><button class="key sm" id="apLine">Path</button></div>
+    <canvas id="minimap" width="150" height="150"></canvas><div class="cap" style="text-align:center;margin-top:4px" id="radarRange"></div>
+  </div>
+  <div id="crosshair"></div><div id="hoverTip"></div><div id="alertBox"></div><div id="subs"></div>
+  <div id="wp" class="gone"></div><div id="progMark" class="vm gone"></div><div id="retroMark" class="vm gone">✕</div>
+  <div id="bar">
+    <div id="spdBox"><div class="cap">Velocity · <span id="refN">SUN</span></div><div id="spdBig">0<small> m/s</small></div><div id="stateTxt"></div></div>
+    <div id="thrBox"><div class="cap"><span>Throttle</span><span id="thrTxt">50%</span></div><input type="range" id="throttle" min="5" max="100" value="50"></div>
+    <div id="btns"><button class="key" id="bMap">Map</button><button class="key" id="bWarp">Warp</button><button class="key amb" id="bHyper">Hyperdrive</button><button class="key" id="bCam">Cam</button></div>
+  </div>
+  <div id="mobCtl" class="gone">
+    <div id="mobLookZone"></div>
+    <div id="mobJoyZone"><div id="mobJoyBase"><div id="mobJoyStick"></div></div></div>
+    <div id="mobBtns">
+      <button class="mbtn" id="mbUp">UP</button><button class="mbtn or" id="mbBoost">BOOST</button><button class="mbtn" id="mbAct">ACT</button>
+      <button class="mbtn" id="mbDown">DOWN</button><button class="mbtn" id="mbStop">STOP</button><button class="mbtn" id="mbRoll">ROLL ◀</button><button class="mbtn" id="mbRollR">ROLL ▶</button>
+      <button class="mbtn" id="mbCam">CAMERA</button><button class="mbtn" id="mbMap">MAP</button><button class="mbtn" id="mbPause">PAUSE</button>
+      <button class="mbtn or" id="mbAuto">AUTO</button><button class="mbtn" id="mbLbl">LABELS</button><button class="mbtn or" id="mbEva">EVA</button>
+    </div>
+  </div>
+</div>
+<div id="hyperHud" class="gone"><div class="hv" id="hvSpd"></div><div class="hs" id="hvSub"></div></div>
+<div id="cineBars"><i></i><i></i><div id="cineTitle"></div></div>
+<div id="tut" class="panel gone"><div class="cap" id="tutK">FLIGHT SCHOOL</div><div class="tt" id="tutT"></div><div id="tutD"></div><div id="tutL"></div><div style="margin-top:8px;text-align:right"><button class="key sm" id="tutSkip">Skip tutorial</button></div></div>
+<div id="touchEd" class="panel gone"><div class="cap" id="teSel"></div><div class="teRow"><span>SIZE</span><input id="teSize" type="range" min=".7" max="1.5" step=".05"><span>OPACITY</span><input id="teOp" type="range" min=".3" max="1" step=".05"><span>STICK</span><input id="teJoy" type="range" min=".7" max="1.6" step=".05"></div><div class="teRow"><button class="key sm" id="teHide">HIDE BUTTON</button><button class="key sm" id="teSwap">SWAP SIDES</button><button class="key sm" id="teReset">RESET</button><button class="key sm amb" id="teDone">DONE</button></div></div>
+<div id="rotateHint"><div>Rotate your device to landscape<br><small>for the best flight experience</small></div></div>
+<div id="toasts"></div>
+
+<aside id="side">
+  <div id="sideHead"><div class="disp">RECOVERY PILOT OS</div><div class="cap">NASA Recovery Program · Lost, but not forgotten</div><div id="purposeTxt"></div></div>
+  <div id="sideBody">
+    <div class="acc" data-sec="mis"><div class="hd">Missions <em id="misCount"></em></div><div class="bd"><div><div class="in" id="misList"></div></div></div></div>
+    <div class="acc" data-sec="db"><div class="hd">NASA Database</div><div class="bd"><div><div class="in"><input id="dbSearch" placeholder="SEARCH — MARS, VOYAGER…" autocomplete="off"><div id="dbList"></div></div></div></div></div>
+    <div class="acc" data-sec="map"><div class="hd">Galaxy Map</div><div class="bd"><div><div class="in"><div style="margin-bottom:10px;color:#cfc6b0;line-height:1.4">Local chart of this region, or the Milky Way with every hyperdrive destination.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="key sm" id="sMapLocal">Local chart</button><button class="key sm amb" id="sMapGal">Milky Way</button></div></div></div></div></div>
+    <div class="acc" data-sec="gls"><div class="hd">Glossary</div><div class="bd"><div><div class="in glos"><p><b>Altitude</b> height above the surface.</p><p><b>Apoapsis</b> the highest point of your orbit.</p><p><b>Periapsis</b> the lowest point of your orbit. If it is below the ground, you will hit it.</p><p><b>Eccentricity</b> how stretched the orbit is: 0 is a circle, near 1 is a long oval.</p><p><b>Δv (delta-v)</b> how much your speed can still change with the fuel you have left.</p><p><b>Prograde / retrograde</b> the direction you are moving / the opposite. Burn prograde to speed up, retrograde to slow down.</p><p><b>Escape velocity</b> the speed needed to leave a world for good without more thrust.</p><p><b>Hyperdrive</b> the interstellar drive. It needs charge and has a cooldown.</p><p><b>Reference frame</b> what your speed is measured against (the Sun, a planet or the ground).</p></div></div></div></div>
+    <div class="acc" data-sec="inv"><div class="hd">Inventory <em id="invCount"></em></div><div class="bd"><div><div class="in" id="invList"></div></div></div></div>
+    <div class="acc" data-sec="ach"><div class="hd">Achievements <em id="achCount"></em></div><div class="bd"><div><div class="in" id="achList"></div></div></div></div>
+    <div class="acc" data-sec="ctl"><div class="hd">Controls <em id="devTxt"></em></div><div class="bd"><div><div class="in"><div class="ctl" id="ctlList"></div></div></div></div></div>
+    <div class="acc" data-sec="set"><div class="hd">Settings</div><div class="bd"><div><div class="in">
+      <div class="sideRow"><span>Volume</span><input type="range" id="setVol" min="0" max="1" step="0.05"></div>
+      <div class="sideRow"><span>Sound</span><div class="grp"><button class="key sm" id="setSound">ON</button></div></div>
+      <div class="sideRow"><span>Graphics</span><div class="grp"><button class="key sm" data-g="low">Low</button><button class="key sm" data-g="med">Med</button><button class="key sm" data-g="high">High</button><button class="key sm" data-g="ultra">Ultra</button></div></div>
+      <div class="sideRow"><span>Look sens.</span><input type="range" id="setSens" min="0.2" max="3" step="0.1"></div>
+      <div class="sideRow"><span>Physics</span><div class="grp"><button class="key sm" data-p="realistic">Realistic</button><button class="key sm" data-p="arcade">Arcade</button></div></div>
+      <div class="sideRow"><span>FPS counter</span><div class="grp"><button class="key sm" id="setFps">ON</button></div></div>
+      <div class="sideRow"><span>Pause in menu</span><div class="grp"><button class="key sm" id="setPause">ON</button></div></div>
+      <div id="extraSet"></div><div id="extraSet2"></div>
+      <div class="sideRow"><span>Save</span><div class="grp"><button class="key sm" id="sSave">Save game</button><button class="key sm" id="sNew">New game</button></div></div>
+      <div class="sideRow"><span>Photo mode</span><div class="grp"><button class="key sm" id="sPhoto">Enter [K]</button></div></div>
+    </div></div></div></div>
+  </div>
+</aside>
+
+<div id="dest" class="ov gone"><div class="sheet"><h2 id="destT"></h2><div class="sub" id="destSub"></div><div id="destBody"></div><div style="margin-top:18px;text-align:right"><button class="key" id="destClose">Close</button></div></div></div>
+
+<div id="tablet" class="ov gone"><div id="tabBox"><div id="tabScr">
+  <div id="tabHead"><small>NASA RECOVERY PILOT TABLET · DATABASE</small><div id="tabTitle"></div></div>
+  <div id="tabBody"></div>
+  <div id="tabBtns"><button class="key sm" id="tbClose">Close</button><button class="key sm" id="tbTarget">Set target</button><button class="key sm amb" id="tbGo">Warp to it</button><button class="key sm" id="tbMap">Show on map</button></div>
+</div></div></div>
+
+<div id="map" class="ov gone">
+  <div id="mapBar"><span class="t">CHART</span>
+    <button class="key sm on" id="mapModeL">Local</button><button class="key sm" id="mapModeG">Milky Way</button>
+    <span id="mapFilters"><button class="key sm on" data-f="ALL">All</button><button class="key sm" data-f="PLANETS">Planets</button><button class="key sm" data-f="LOST">Lost</button><button class="key sm" data-f="CRAFT">Craft</button></span>
+    <input id="mapSearch" type="text" placeholder="SEARCH" autocomplete="off">
+    <button class="key sm" id="mapFit">Fit</button><button class="key sm" id="mapLive">Live: off</button><button class="key sm amb" id="mapClose">Close [M]</button></div>
+  <canvas id="mapCv"></canvas><div id="mapHint"></div><div id="mapPop" class="panel gone"></div>
+</div>
+
+<div id="brief" class="ov gone"><div class="card panel"><div class="kick" id="bkKick"></div><h2 id="bkTitle"></h2><div class="tag" id="bkTag"></div><div class="txt" id="bkTxt"></div><div class="objs" id="bkObjs"></div><div class="bnote" id="bkNote"></div><div style="display:flex;gap:10px"><button class="key amb" id="bkGo">Accept mission</button><button class="key" id="bkSkip">Later</button></div></div></div>
+<div id="mcomp" class="ov gone"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="86"/><path d="M52 92 L80 120 L128 62"/></svg><h2>MISSION COMPLETE</h2><div class="mt" id="mcT"></div><div class="mr" id="mcR"></div><div class="ms" id="mcS"></div></div>
+
+<div id="pause" class="ov gone"><h2>PAUSED</h2><div class="cap" style="letter-spacing:6px;margin-top:6px">Flight systems on hold</div>
+  <div class="col"><button class="key amb" id="pResume">Resume flight</button><button class="key" id="pSide">Open menu</button><button class="key" id="pSave">Save game</button><button class="key" id="pPhoto">Photo mode</button><button class="key" id="pCtl">Controls card [F1]</button><button class="key" id="pNew">New game (erase save)</button></div></div>
+<div id="gameover" class="ov gone"><h2 id="goTitle">HULL BREACH</h2><p id="goText"></p><button class="key amb" id="goRespawn" style="font-size:18px;padding:13px 34px">Respawn at Earth</button></div>
+<div id="epi" class="ov gone"><div class="cap" style="letter-spacing:8px;color:var(--amber)">EPILOGUE</div><h2>LOST, BUT NOT FORGOTTEN</h2>
+  <p>Every machine you brought home — or simply sat beside, in the dark, for a moment — was built by people who believed that reaching out is worth the risk. Some of them never lived to see the answer.</p>
+  <p>The Archive is complete. Every last signal is stored, and the beacon beside Sagittarius A* will keep sending them for as long as there is a galaxy to hear it. Nothing in space is ever truly gone. It is only waiting for someone to look.</p><div class="names" id="epiNames"></div>
+  <div id="credits"><div id="creditsIn"></div></div>
+  <p id="epiStats" style="color:var(--amber);font-size:15px;letter-spacing:3px"></p><button class="key amb" id="epiGo" style="font-size:18px;padding:13px 34px">Keep exploring</button></div>
+
+<div id="intro" class="ov"><div class="box">
+  <div class="kick cap">THE RECOVERY PILOT PROGRAM</div>
+  <h1>LOST BUT<span>NOT FORGOTTEN</span></h1><div class="kick">— A FLIGHT THROUGH THE REAL UNIVERSE —</div>
+  <p class="story">The <b>Recovery Program</b> was built on one idea: nothing humanity sends into space should ever be forgotten. Beagle 2 fell silent on Christmas Day 2003 — and a NASA camera found it alive on Mars twelve years later. Some machines are still out there, still waiting. You are the last <b>Recovery Pilot</b>. Fly a NASA Space Shuttle to bring them home — or sit beside them in the dark — and copy each one’s <b>last signal</b> into the <b>Archive</b>. At the heart of the Milky Way, the Archive will be broadcast from a beacon beside Sagittarius A*, so that nothing you recover is ever lost again.</p>
+  <div id="loadWrap"><div id="loadmsg">GENERATING THE SOLAR SYSTEM…</div><div id="loadBar"><div></div></div></div>
+  <div id="slots"><span class="cap">SAVE SLOT</span><button class="key sm" data-slot="1">1</button><button class="key sm" data-slot="2">2</button><button class="key sm" data-slot="3">3</button><span id="slotInfo" class="mono"></span></div>
+  <div class="btns"><button class="key amb" id="btnStart" disabled>Begin mission</button><button class="key" id="btnContinue" disabled>Continue saved game</button></div>
+  <div class="hint">DRAG TO LOOK · W/S THRUST · A/D STRAFE · SPACE UP · X FULL STOP · E INTERACT · M MAP · ESC PAUSE<br><small>More keys (camera, hyperdrive, labels, new game) are listed under Controls in the menu.</small><br>Touch devices are detected automatically — joystick, drag-to-look and big buttons.</div>
+</div></div>
+<div id="grain"></div>
+
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script src="config.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
