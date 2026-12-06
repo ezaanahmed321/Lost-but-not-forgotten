@@ -1153,7 +1153,7 @@ function updateMarkers(){const pm=$('progMark'),rm=$('retroMark');_v3.subVectors
 let hudT=0;
 function hudUpdate(dtR){
  updateWaypoint();updateMarkers();hudT-=dtR;if(hudT>0)return;hudT=.1;
-$('hfBar')?.style&&( $('hfBar').style.width=S.hFuel+'%' );$('hfTxt')&&( $('hfTxt').textContent=Math.round(S.hFuel)+'%' );$('rHull')&&( $('rHull').style.height=S.hull+'%' );$('rFuel')&&( $('rFuel').style.height=S.fuel+'%' );$('hullBar')&&( $('hullBar').style.width=S.hull+'%' );$('fuelBar')&&( $('fuelBar').style.width=S.fuel+'%' );
+$('hfBar')?.style.width=S.hFuel+'%';$('hfTxt')&&( $('hfTxt').textContent=Math.round(S.hFuel)+'%' );$('rHull')?.style.height=S.hull+'%';$('rFuel')?.style.height=S.fuel+'%';$('hullBar')?.style.width=S.hull+'%';$('fuelBar')?.style.width=S.fuel+'%';
  $('hullTxt').textContent=Math.round(S.hull)+'%';$('fuelTxt').textContent=Math.round(S.fuel)+'%'+(S.refuel?' ▲':'');
  const spd=_v.subVectors(S.vel,S.refVel).length();
  $('spdBig').innerHTML=fmt(spd)+'<small> m/s</small>';$('refN').textContent=S.refName.toUpperCase();$('thrTxt').textContent=Math.round(S.throttle*100)+'%'+(S.ab?' · BOOST':'');
