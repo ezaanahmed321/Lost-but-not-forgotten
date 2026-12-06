@@ -1126,6 +1126,8 @@ $('goRespawn').onclick=respawn;$('epiGo').onclick=()=>setUI('play');
 $('bkGo').onclick=()=>closeBrief(true);$('bkSkip').onclick=()=>closeBrief(false);
 /* hover / waypoint */
 const _p=new V3();
+let mm=null,mmc=null;
+function getMMC(){ if(!mmc){ mm=$('minimap'); if(mm) mmc=mm.getContext('2d'); } return mmc; }
 function hoverUpdate(){
  S.hover=null;S.near=null;S.focus=null;
  if(S.ui!=='play'||S.tabletEnt||S.photo||S.side||S.hyper){hlSprite.visible=false;$('hoverTip').textContent='';return}
@@ -1166,8 +1168,9 @@ $('hfBar').style.width=S.hfuel+'%';$('hfTxt')&&( $('hfTxt').textContent=Math.rou
  $('radarRange').textContent='RANGE '+fmt(S.radar)+' u';
  const o=currentObj();$('objTxt').textContent=o?o.t+missionTimerTxt():(Object.keys(S.mdone).length===MISSIONS.length?'ALL MISSIONS COMPLETE':'Open the menu (B) to choose a mission');$('objTick').style.opacity=o?'.92':'.55';
  $('locName').textContent=LOC[S.loc].name;
- drawMinimap(mmc,150,performance.now()/1000)}
+ drawMinimap(getMMC(),150,performance.now()/1000)}
 function drawMinimap(c,W,t){
+ if(!c) return;
  const cx=W/2,R=W/2-6;c.clearRect(0,0,W,W);
  const g=c.createRadialGradient(cx,cx,0,cx,cx,R);g.addColorStop(0,'rgba(30,24,12,.85)');g.addColorStop(1,'rgba(8,8,6,.92)');c.fillStyle=g;c.beginPath();c.arc(cx,cx,R+3,0,TAU);c.fill();
  c.strokeStyle='rgba(255,176,74,.28)';c.lineWidth=1;[R/3,R*2/3,R].forEach(r=>{c.beginPath();c.arc(cx,cx,r,0,TAU);c.stroke()});c.beginPath();c.moveTo(cx-R,cx);c.lineTo(cx+R,cx);c.moveTo(cx,cx-R);c.lineTo(cx,cx+R);c.stroke();
