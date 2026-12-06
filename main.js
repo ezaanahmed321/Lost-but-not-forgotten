@@ -1152,7 +1152,7 @@ function updateMarkers(){const pm=$('progMark'),rm=$('retroMark');_v3.subVectors
 let hudT=0;
 function hudUpdate(dtR){
  updateWaypoint();updateMarkers();hudT-=dtR;if(hudT>0)return;hudT=.1;
-$('hfBar').style.width=S.hfuel+'%';$('hfTxt')&&( $('hfTxt').textContent=Math.round(S.hfuel)+'%' );$('rHull').style.height=S.hull+'%';$('rFuel').style.height=S.fuel+'%';$('hullBar').style.width=S.hull+'%';$('fuelBar').style.width=S.fuel+'%';
+$('hfBar').style.width=S.hfuel+'%';$('hfTxt')&&( $('hfTxt').textContent=Math.round(S.hfuel)+'%' );$('rHull').style.height='100%';$('rFuel').style.height='100%';$('hullBar').style.height=S.hull+'%';$('hullBar').style.width='100%';$('fuelBar').style.height=S.fuel+'%';$('fuelBar').style.width='100%';
  $('hullTxt').textContent=Math.round(S.hull)+'%';$('fuelTxt').textContent=Math.round(S.fuel)+'%'+(S.refuel?' ▲':'');
  const spd=_v.subVectors(S.vel,S.refVel).length();
  $('spdBig').innerHTML=fmt(spd)+'<small> m/s</small>';$('refN').textContent=S.refName.toUpperCase();$('thrTxt').textContent=Math.round(S.throttle*100)+'%'+(S.ab?' · BOOST':'');
@@ -1167,8 +1167,6 @@ $('hfBar').style.width=S.hfuel+'%';$('hfTxt')&&( $('hfTxt').textContent=Math.rou
  const o=currentObj();$('objTxt').textContent=o?o.t+missionTimerTxt():(Object.keys(S.mdone).length===MISSIONS.length?'ALL MISSIONS COMPLETE':'Open the menu (B) to choose a mission');$('objTick').style.opacity=o?'.92':'.55';
  $('locName').textContent=LOC[S.loc].name;
  drawMinimap(mmc,150,performance.now()/1000)}
-const mm=$('minimap'),mmc=mm.getContext('2d');
-const _inv=new THREE.Quaternion(),_r=new V3();
 function drawMinimap(c,W,t){
  const cx=W/2,R=W/2-6;c.clearRect(0,0,W,W);
  const g=c.createRadialGradient(cx,cx,0,cx,cx,R);g.addColorStop(0,'rgba(30,24,12,.85)');g.addColorStop(1,'rgba(8,8,6,.92)');c.fillStyle=g;c.beginPath();c.arc(cx,cx,R+3,0,TAU);c.fill();
