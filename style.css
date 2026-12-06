@@ -219,13 +219,13 @@ body.cb{--ok:#59b7ff;--bad:#ffb000;--amber:#ffd86a;--amber2:#ff9a3a}body.reduce 
 @media (min-height:521px){#subs{bottom:31vh}#subs:not(:empty){background:rgba(5,8,14,.66);border-radius:8px;padding:8px 16px}}
 
 /* ===== v12 ===== */
-@font-face{font-family:'Bebas Neue';src:url(../assets/fonts/BebasNeue-Regular.ttf) format('truetype');font-display:swap}
-@font-face{font-family:'Barlow Condensed';font-weight:400;src:url(../assets/fonts/BarlowCondensed-Regular.ttf) format('truetype');font-display:swap}
-@font-face{font-family:'Barlow Condensed';font-weight:500;src:url(../assets/fonts/BarlowCondensed-Medium.ttf) format('truetype');font-display:swap}
-@font-face{font-family:'Barlow Condensed';font-weight:600;src:url(../assets/fonts/BarlowCondensed-SemiBold.ttf) format('truetype');font-display:swap}
-@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(../assets/fonts/BarlowCondensed-Bold.ttf) format('truetype');font-display:swap}
-@font-face{font-family:'IBM Plex Mono';font-weight:400;src:url(../assets/fonts/IBMPlexMono-Regular.ttf) format('truetype');font-display:swap}
-@font-face{font-family:'IBM Plex Mono';font-weight:500;src:url(../assets/fonts/IBMPlexMono-Medium.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Bebas Neue';src:url(BebasNeue-Regular.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Barlow Condensed';font-weight:400;src:url(BarlowCondensed-Regular.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Barlow Condensed';font-weight:500;src:url(BarlowCondensed-Medium.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Barlow Condensed';font-weight:600;src:url(BarlowCondensed-SemiBold.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'Barlow Condensed';font-weight:700;src:url(BarlowCondensed-Bold.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;src:url(IBMPlexMono-Regular.ttf) format('truetype');font-display:swap}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;src:url(IBMPlexMono-Medium.ttf) format('truetype');font-display:swap}
 body.v12brief #cineBars{opacity:0!important}
 #mcomp .ms{font-size:12px;letter-spacing:2px;color:#9fb0bf;margin-top:8px}
 .glos p{margin:0 0 8px;line-height:1.4;color:#cfc6b0}.glos b{color:#ffb04a}
