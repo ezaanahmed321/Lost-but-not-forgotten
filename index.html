@@ -9,6 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
+  <style>
+#rail .mb{height:150px!important;position:relative!important;overflow:hidden!important;background:rgba(255,255,255,.08)!important;border-radius:6px!important}
+#rHull,#rfuel{position:absolute!important;left:0!important;right:0!important;bottom:0!important;height:100%!important;background:#ff9a3a!important}
+#rHull{background:#ff5a3a!important}
+#rfuel{background:#ffb04a!important}
+</style>
 <body>
 <div id="errBox"><b id="errT">ERROR</b><pre id="errM"></pre><button id="errR" onclick="location.reload()">Reload</button> <button onclick="document.getElementById('errBox').style.display='none'">Hide</button> <button onclick="try{navigator.clipboard.writeText(document.getElementById('errM').textContent)}catch(e){}">Copy</button></div>
 <script>
