@@ -4,11 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="style.css">
 <title>LOST BUT NOT FORGOTTEN — Recovery Pilot</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-
 </head>
 <body>
 <div id="errBox"><b id="errT">ERROR</b><pre id="errM"></pre><button id="errR" onclick="location.reload()">Reload</button> <button onclick="document.getElementById('errBox').style.display='none'">Hide</button> <button onclick="try{navigator.clipboard.writeText(document.getElementById('errM').textContent)}catch(e){}">Copy</button></div>
@@ -24,7 +23,6 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
 <div id="surfSky"></div><div id="evaHud" class="gone"><div id="evaO2"></div><div id="evaPrompt"></div></div><div id="fxWarp"></div><div id="fxHeat"></div><div id="fxFlash"></div><div id="fxDmg"></div><div id="vig"></div>
 <canvas id="lbl" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9"></canvas>
 <canvas id="flareCv" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8;mix-blend-mode:screen"></canvas>
-
 <button id="btnSide" class="key gone" aria-label="Menu [B]"><i></i><i></i><i></i></button>
 <div id="hud" class="gone">
   <div id="objTick"><b>OBJECTIVE</b><span id="objTxt"></span></div>
@@ -71,7 +69,6 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
 <div id="touchEd" class="panel gone"><div class="cap" id="teSel"></div><div class="teRow"><span>SIZE</span><input id="teSize" type="range" min=".7" max="1.5" step=".05"><span>OPACITY</span><input id="teOp" type="range" min=".3" max="1" step=".05"><span>STICK</span><input id="teJoy" type="range" min=".7" max="1.6" step=".05"></div><div class="teRow"><button class="key sm" id="teHide">HIDE BUTTON</button><button class="key sm" id="teSwap">SWAP SIDES</button><button class="key sm" id="teReset">RESET</button><button class="key sm amb" id="teDone">DONE</button></div></div>
 <div id="rotateHint"><div>Rotate your device to landscape<br><small>for the best flight experience</small></div></div>
 <div id="toasts"></div>
-
 <aside id="side">
   <div id="sideHead"><div class="disp">RECOVERY PILOT OS</div><div class="cap">NASA Recovery Program · Lost, but not forgotten</div><div id="purposeTxt"></div></div>
   <div id="sideBody">
@@ -96,15 +93,12 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
     </div></div></div></div>
   </div>
 </aside>
-
 <div id="dest" class="ov gone"><div class="sheet"><h2 id="destT"></h2><div class="sub" id="destSub"></div><div id="destBody"></div><div style="margin-top:18px;text-align:right"><button class="key" id="destClose">Close</button></div></div></div>
-
 <div id="tablet" class="ov gone"><div id="tabBox"><div id="tabScr">
   <div id="tabHead"><small>NASA RECOVERY PILOT TABLET · DATABASE</small><div id="tabTitle"></div></div>
   <div id="tabBody"></div>
   <div id="tabBtns"><button class="key sm" id="tbClose">Close</button><button class="key sm" id="tbTarget">Set target</button><button class="key sm amb" id="tbGo">Warp to it</button><button class="key sm" id="tbMap">Show on map</button></div>
 </div></div></div>
-
 <div id="map" class="ov gone">
   <div id="mapBar"><span class="t">CHART</span>
     <button class="key sm on" id="mapModeL">Local</button><button class="key sm" id="mapModeG">Milky Way</button>
@@ -113,10 +107,8 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
     <button class="key sm" id="mapFit">Fit</button><button class="key sm" id="mapLive">Live: off</button><button class="key sm amb" id="mapClose">Close [M]</button></div>
   <canvas id="mapCv"></canvas><div id="mapHint"></div><div id="mapPop" class="panel gone"></div>
 </div>
-
 <div id="brief" class="ov gone"><div class="card panel"><div class="kick" id="bkKick"></div><h2 id="bkTitle"></h2><div class="tag" id="bkTag"></div><div class="txt" id="bkTxt"></div><div class="objs" id="bkObjs"></div><div class="bnote" id="bkNote"></div><div style="display:flex;gap:10px"><button class="key amb" id="bkGo">Accept mission</button><button class="key" id="bkSkip">Later</button></div></div></div>
 <div id="mcomp" class="ov gone"><svg viewBox="0 0 180 180"><circle cx="90" cy="90" r="86"/><path d="M52 92 L80 120 L128 62"/></svg><h2>MISSION COMPLETE</h2><div class="mt" id="mcT"></div><div class="mr" id="mcR"></div><div class="ms" id="mcS"></div></div>
-
 <div id="pause" class="ov gone"><h2>PAUSED</h2><div class="cap" style="letter-spacing:6px;margin-top:6px">Flight systems on hold</div>
   <div class="col"><button class="key amb" id="pResume">Resume flight</button><button class="key" id="pSide">Open menu</button><button class="key" id="pSave">Save game</button><button class="key" id="pPhoto">Photo mode</button><button class="key" id="pCtl">Controls card [F1]</button><button class="key" id="pNew">New game (erase save)</button></div></div>
 <div id="gameover" class="ov gone"><h2 id="goTitle">HULL BREACH</h2><p id="goText"></p><button class="key amb" id="goRespawn" style="font-size:18px;padding:13px 34px">Respawn at Earth</button></div>
@@ -125,7 +117,6 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
   <p>The Archive is complete. Every last signal is stored, and the beacon beside Sagittarius A* will keep sending them for as long as there is a galaxy to hear it. Nothing in space is ever truly gone. It is only waiting for someone to look.</p><div class="names" id="epiNames"></div>
   <div id="credits"><div id="creditsIn"></div></div>
   <p id="epiStats" style="color:var(--amber);font-size:15px;letter-spacing:3px"></p><button class="key amb" id="epiGo" style="font-size:18px;padding:13px 34px">Keep exploring</button></div>
-
 <div id="intro" class="ov"><div class="box">
   <div class="kick cap">THE RECOVERY PILOT PROGRAM</div>
   <h1>LOST BUT<span>NOT FORGOTTEN</span></h1><div class="kick">— A FLIGHT THROUGH THE REAL UNIVERSE —</div>
@@ -136,9 +127,8 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
   <div class="hint">DRAG TO LOOK · W/S THRUST · A/D STRAFE · SPACE UP · X FULL STOP · E INTERACT · M MAP · ESC PAUSE<br><small>More keys (camera, hyperdrive, labels, new game) are listed under Controls in the menu.</small><br>Touch devices are detected automatically — joystick, drag-to-look and big buttons.</div>
 </div></div>
 <div id="grain"></div>
-
-<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/":"./"}}</script>
 <script src="config.js"></script>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>
