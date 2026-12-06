@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-const _inv=new THREE.Quaternion(),_r=new V3();
+const _invL=new THREE.Quaternion(),_r=new V3();
 /* ====================================================================
    LOST BUT NOT FORGOTTEN — Recovery Pilot (single-file, Three.js r160)
    Data: NASA Solar System Exploration / Planetary Fact Sheets, hard-coded.
@@ -1176,9 +1176,9 @@ function drawMinimap(c,W,t){
  const g=c.createRadialGradient(cx,cx,0,cx,cx,R);g.addColorStop(0,'rgba(30,24,12,.85)');g.addColorStop(1,'rgba(8,8,6,.92)');c.fillStyle=g;c.beginPath();c.arc(cx,cx,R+3,0,TAU);c.fill();
  c.strokeStyle='rgba(255,176,74,.28)';c.lineWidth=1;[R/3,R*2/3,R].forEach(r=>{c.beginPath();c.arc(cx,cx,r,0,TAU);c.stroke()});c.beginPath();c.moveTo(cx-R,cx);c.lineTo(cx+R,cx);c.moveTo(cx,cx-R);c.lineTo(cx,cx+R);c.stroke();
  const sw=t*2;c.strokeStyle='rgba(255,200,120,.35)';c.beginPath();c.moveTo(cx,cx);c.lineTo(cx+Math.cos(sw)*R,cx+Math.sin(sw)*R);c.stroke();
- _inv.copy(S.quat).invert();const tg=S.target?byId[S.target]:null;
+const _invL=new THREE.Quaternion().copy(S.quat).invert();const tg=S.target?byId[S.target]:null;
  for(const e of localEnts()){
-  _r.subVectors(e.pos,S.pos).applyQuaternion(_inv);let px=_r.x/S.radar*R,py=_r.z/S.radar*R;const l=Math.hypot(px,py),inR=l<=R;
+  _r.subVectors(e.pos,S.pos).applyQuaternion(_invL);let px=_r.x/S.radar*R,py=_r.z/S.radar*R;const l=Math.hypot(px,py),inR=l<=R;
   if(!inR){if(e!==tg)continue;px*=R/l;py*=R/l}const x=cx+px,y=cx+py;
   c.fillStyle=e.cat==='lost'?(S.collected[e.id]?'#8fe3a6':'#ffb04a'):(e.color||'#8cf');
   if(e===tg){c.strokeStyle='#ffd27a';c.beginPath();c.moveTo(x,y-6);c.lineTo(x+6,y);c.lineTo(x,y+6);c.lineTo(x-6,y);c.closePath();c.stroke()}
