@@ -29,7 +29,7 @@ setTimeout(function(){if(!window.__lbnfBooted)window.__lbnfShow((location.protoc
 <div id="hud" class="gone">
   <div id="objTick"><b>OBJECTIVE</b><span id="objTxt"></span></div>
   <div id="topInfo"><span id="locName"></span><span id="fps"></span></div>
-  <div id="rail" class="panel"><button class="key" id="btnStats" title="Ship status [V]">◂</button><div class="mb"><div id="rHull" style="height:100%"></div></div><div class="mb"><div id="rfuel" style="height:100%"></div></div></div>
+  <div id="rail" class="panel"><button class="key" id="btnStats" title="Ship status [V]">◂</button><div class="mb" style="position:relative;overflow:hidden"><div id="rHull" style="position:absolute;bottom:0;left:0;width:100%;height:100%;background:linear-gradient(to top,#ff3b30,#ff9500,#ffcc00)"></div></div><div class="mb" style="position:relative;overflow:hidden"><div id="rfuel" style="position:absolute;bottom:0;left:0;width:100%;height:100%;background:linear-gradient(to top,#00c6ff,#0072ff)"></div></div></div>
   <div id="stats" class="panel">
     <div class="cap">Hull integrity <span id="hullTxt" class="mono" style="float:right;color:var(--cream)">100%</span></div><div class="bar"><div id="hullBar" style="width:100%"></div></div>
     <div class="cap">Fuel reserve <span id="fuelTxt" class="mono" style="float:right;color:var(--cream)">100%</span></div><div class="bar"><div id="fuelBar" style="width:100%"></div></div>
