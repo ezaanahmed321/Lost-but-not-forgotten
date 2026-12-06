@@ -1147,13 +1147,12 @@ function updateWaypoint(){
  const W=innerWidth,H=innerHeight,m=60;let sx=(x*.5+.5)*W,sy=(-y*.5+.5)*H;const off=behind||sx<m||sx>W-m||sy<m||sy>H-m;let rot=0;
  if(off){const cx=W/2,cy=H/2;let dx=sx-cx,dy=sy-cy;if(behind){dx=-dx;dy=-dy;if(Math.abs(dx)<1&&Math.abs(dy)<1)dy=1}const sc=Math.min((W/2-m)/Math.max(Math.abs(dx),1e-3),(H/2-m)/Math.max(Math.abs(dy),1e-3));sx=cx+dx*sc;sy=cy+dy*sc;rot=Math.atan2(dy,dx)+PI/2}
  wp.classList.remove('gone');wp.innerHTML=(off?`<div class="arr" style="transform:rotate(${rot}rad)"></div>`:'<div class="dia"></div>')+`<div>${dName(tg)}<br>${fmt(S.pos.distanceTo(tg.pos))} u</div>`;wp.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-30px)`}
-function updateMarkers(){const pm=$('progMark'),rm=$('retroMark');_v3.subVectors(S.vel,S.refVel);const sp=_v3.length();
- if(sp<2||S.ui!=='play'||S.hyper||S.cam!==0){pm.classList.add('gone');rm.classList.add('gone');return}_v3.normalize();
+function updateMarkers(){const pm=$('progMark'),rm=$('retroMark');_v3.subVectors(S.vel,S.refVel);const sp=_v3.length(); if(sp<2||S.ui!=='play'||S.hyper||S.cam!==0){pm.classList.add('gone');rm.classList.add('gone');return}_v3.normalize();
  [[pm,1],[rm,-1]].forEach(([el,sg])=>{_p.copy(S.pos).addScaledVector(_v3,1000*sg).project(camera);if(_p.z>1||Math.abs(_p.x)>1||Math.abs(_p.y)>1)el.classList.add('gone');else{el.classList.remove('gone');el.style.left=((_p.x*.5+.5)*innerWidth)+'px';el.style.top=((-_p.y*.5+.5)*innerHeight)+'px'}})}
 let hudT=0;
 function hudUpdate(dtR){
  updateWaypoint();updateMarkers();hudT-=dtR;if(hudT>0)return;hudT=.1;
-$('hfBar')?.style.width=S.hFuel+'%';$('hfTxt')&&( $('hfTxt').textContent=Math.round(S.hFuel)+'%' );$('rHull')?.style.height=S.hull+'%';$('rFuel')?.style.height=S.fuel+'%';$('hullBar')?.style.width=S.hull+'%';$('fuelBar')?.style.width=S.fuel+'%';
+$('hfBar').style.width=S.hfuel+'%';$('hfTxt')&&( $('hfTxt').textContent=Math.round(S.hfuel)+'%' );$('rHull').style.height=S.hull+'%';$('rFuel').style.height=S.fuel+'%';$('hullBar').style.width=S.hull+'%';$('fuelBar').style.width=S.fuel+'%';
  $('hullTxt').textContent=Math.round(S.hull)+'%';$('fuelTxt').textContent=Math.round(S.fuel)+'%'+(S.refuel?' ▲':'');
  const spd=_v.subVectors(S.vel,S.refVel).length();
  $('spdBig').innerHTML=fmt(spd)+'<small> m/s</small>';$('refN').textContent=S.refName.toUpperCase();$('thrTxt').textContent=Math.round(S.throttle*100)+'%'+(S.ab?' · BOOST':'');
