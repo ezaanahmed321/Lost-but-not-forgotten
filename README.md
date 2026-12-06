@@ -4,11 +4,6 @@
 **Double-click `PLAY.html`.** It is the whole game in one file and works offline from any folder in Chrome, Edge or Firefox. No server, VS Code or Python needed.
 
 Saves are kept per browser. If you change `src/` or `css/`, rebuild it with `python tools/build-standalone.py` (optional; the folder version below always works with a server).
-
-## Publishing on GitHub Pages
-Upload everything in this folder (keep the folders and `.nojekyll`), then Settings > Pages > Deploy from branch > main / root. `index.html` is the page that GitHub serves.
-Note: `assets/manifest.json` here is empty; after uploading run the **Fetch game assets** workflow once (Actions tab) to fill it, or do not overwrite your existing one.
-
 ---
 # Lost But Not Forgotten
 
